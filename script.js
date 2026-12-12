@@ -1,8 +1,9 @@
-// НАСТРОЙКИ SUPABASE (Вставьте ваши URL и Key из Project Settings -> API)
-const SUPABASE_URL = "https://kzzpgmyvhgndexdmadlx.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_FbyMn9oM4faQ10MREoT_xQ_LumfPSLl";
+// ВСТАВЬТЕ СЮДА ВАШ КЛЮЧ anon public ИЗ SUPABASE (Project Settings -> API)
+const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_KEY = "ВАШ_ANON_PUBLIC_KEY";
 const ADMIN_PASS = "dota2026";
 
+const TABLE_NAME = "dotaplay";
 const OPENDOTA = "https://opendota.com";
 const isSupabaseReady = SUPABASE_URL.startsWith("http") && SUPABASE_KEY.length > 20;
 
@@ -39,8 +40,7 @@ const RANK_ICONS = {
 
 const defaultPlayers = [
     {
-        id: "demo1",
-        name: "KuroKy_Fan",
+        player: "KuroKy_Fan",
         rank: "Властелин",
         role: "4 / 5 (Саппорт)",
         mode: "Рейтинг",
@@ -48,8 +48,7 @@ const defaultPlayers = [
         desc: "Ставлю варды, стакаю лес, не горю с ошибок. Ищу уверенного керри для апа Божества. Связь Discord."
     },
     {
-        id: "demo2",
-        name: "MidOrFeed_2007",
+        player: "MidOrFeed_2007",
         rank: "Титан",
         role: "2 (Мидер)",
         mode: "Рейтинг",
@@ -141,7 +140,7 @@ const META_HEROES = [
     }
 ];
 
-let players = JSON.parse(localStorage.getItem('dotaPartyPlayersV6')) || defaultPlayers;
+let players = JSON.parse(localStorage.getItem('dotaPartyPlayersV7')) || defaultPlayers;
 
 function showToast(msg) {
     const toast = document.getElementById('toast');
@@ -157,16 +156,17 @@ function copyContact(text) {
     });
 }
 
+// Загрузка анкет из таблицы dotaplay
 async function loadPlayers() {
     if (!isSupabaseReady) {
         renderPlayers();
         return;
     }
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/players?select=*&order=id.desc`, { headers: HEADERS });
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}?select=*`, { headers: HEADERS });
         if (res.ok) {
             const data = await res.json();
-            players = data.length > 0 ? data : defaultPlayers;
+            players = data.length > 0 ? data.reverse() : defaultPlayers;
         }
     } catch (err) {
         console.error(err);
@@ -174,10 +174,11 @@ async function loadPlayers() {
     renderPlayers();
 }
 
+// Отправка анкеты в таблицу dotaplay
 async function addPlayer(event) {
     event.preventDefault();
     const newPlayer = {
-        name: document.getElementById('inputName').value.trim(),
+        player: document.getElementById('inputName').value.trim(),
         rank: document.getElementById('inputRank').value,
         role: document.getElementById('inputRole').value,
         mode: document.getElementById('inputMode').value,
@@ -187,7 +188,7 @@ async function addPlayer(event) {
 
     if (isSupabaseReady) {
         try {
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/players`, {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}`, {
                 method: "POST",
                 headers: HEADERS,
                 body: JSON.stringify(newPlayer)
@@ -198,27 +199,30 @@ async function addPlayer(event) {
                 await loadPlayers();
                 showToast('Анкета опубликована для всех!');
                 return;
+            } else {
+                const errText = await res.text();
+                alert("Ошибка базы данных: " + errText);
             }
         } catch (err) {
             console.error(err);
         }
     }
 
-    newPlayer.id = Date.now();
     players.unshift(newPlayer);
-    localStorage.setItem('dotaPartyPlayersV6', JSON.stringify(players));
+    localStorage.setItem('dotaPartyPlayersV7', JSON.stringify(players));
     document.getElementById('addPlayerForm').reset();
     document.getElementById('modalOverlay').style.display = 'none';
     renderPlayers();
-    showToast('Анкета опубликована!');
+    showToast('Анкета опубликована локально!');
 }
 
-async function deletePlayer(playerId, index) {
+// Удаление анкеты по имени игрока (колонке player)
+async function deletePlayer(playerName, index) {
     if (!isAdmin) return;
 
-    if (isSupabaseReady && typeof playerId === 'number') {
+    if (isSupabaseReady) {
         try {
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/players?id=eq.${playerId}`, {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}?player=eq.${encodeURIComponent(playerName)}`, {
                 method: "DELETE",
                 headers: HEADERS
             });
@@ -233,7 +237,7 @@ async function deletePlayer(playerId, index) {
     }
 
     players.splice(index, 1);
-    localStorage.setItem('dotaPartyPlayersV6', JSON.stringify(players));
+    localStorage.setItem('dotaPartyPlayersV7', JSON.stringify(players));
     renderPlayers();
     showToast('Анкета удалена');
 }
@@ -259,8 +263,9 @@ function renderPlayers() {
         return;
     }
 
-    filtered.forEach(player => {
-        const rankImg = RANK_ICONS[player.rank] || RANK_ICONS["Легенда"];
+    filtered.forEach(item => {
+        const displayName = item.player || item.name || "Игрок";
+        const rankImg = RANK_ICONS[item.rank] || RANK_ICONS["Легенда"];
         const card = document.createElement('div');
         card.className = 'player-card';
 
@@ -270,47 +275,46 @@ function renderPlayers() {
         const info = document.createElement('div');
         const nameEl = document.createElement('div');
         nameEl.className = 'player-name';
-        nameEl.textContent = player.name;
-        const modeEl = document.createElement('div');
-        modeEl.className = 'player-mode';
-        modeEl.textContent = player.mode;
-        info.append(nameEl, modeEl);
-
-        const badge = document.createElement('div');
-        badge.className = 'rank-badge';
+nameEl.textContent = displayName;
+const modeEl = document.createElement('div');
+modeEl.className = 'player-mode';
+modeEl.textContent = item.mode;
+info.append(nameEl, modeEl);
+const badge = document.createElement('div');
+badge.className = 'rank-badge';
 const img = document.createElement('img');
 img.src = rankImg;
 img.className = 'rank-icon';
 const span = document.createElement('span');
-span.textContent = player.rank;
+span.textContent = item.rank;
 badge.append(img, span);
 header.append(info, badge);
 const tags = document.createElement('div');
 tags.className = 'tags';
 const t1 = document.createElement('span');
 t1.className = 'tag';
-t1.textContent = 'Роль: ' + player.role;
+t1.textContent = 'Роль: ' + item.role;
 const t2 = document.createElement('span');
 t2.className = 'tag';
 t2.textContent = '🎙️ Микрофон';
 tags.append(t1, t2);
 const desc = document.createElement('p');
 desc.className = 'card-desc';
-desc.textContent = player.desc;
+desc.textContent = item.desc;
 const footer = document.createElement('div');
 footer.className = 'card-footer';
 const btn = document.createElement('button');
 btn.className = 'btn-copy';
-btn.textContent = '📋 ' + player.contact;
-btn.onclick = () => copyContact(player.contact);
+btn.textContent = '📋 ' + item.contact;
+btn.onclick = () => copyContact(item.contact);
 footer.appendChild(btn);
 if (isAdmin) {
 const delBtn = document.createElement('button');
 delBtn.className = 'btn-del';
 delBtn.textContent = '🗑️';
 delBtn.title = 'Удалить анкету';
-const realIndex = players.indexOf(player);
-delBtn.onclick = () => deletePlayer(player.id, realIndex);
+const realIndex = players.indexOf(item);
+delBtn.onclick = () => deletePlayer(displayName, realIndex);
 footer.appendChild(delBtn);
 }
 const topWrap = document.createElement('div');
@@ -384,7 +388,6 @@ card.append(top, body);
 grid.appendChild(card);
 });
 }
-// Подключение всех событий после загрузки страницы
 document.addEventListener('DOMContentLoaded', () => {
 const playersSec = document.getElementById('playersSection');
 const metaSec = document.getElementById('metaSection');
@@ -422,7 +425,6 @@ document.getElementById('filterRank').addEventListener('change', renderPlayers);
 document.getElementById('filterRole').addEventListener('change', renderPlayers);
 document.getElementById('filterMode').addEventListener('change', renderPlayers);
 document.getElementById('filterMetaRole').addEventListener('change', renderMeta);
-// Скрытый вход админа (5 кликов по логотипу)
 const logo = document.getElementById('siteLogo');
 let logoClicks = 0;
 let clickTimer = null;
@@ -466,3 +468,4 @@ input.value = '';
 });
 loadPlayers();
 });
+
