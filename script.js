@@ -1,6 +1,6 @@
 // ВСТАВЬТЕ СЮДА ВАШ КЛЮЧ anon public ИЗ SUPABASE (Project Settings -> API)
 const SUPABASE_URL = "https://supabase.co";
-const SUPABASE_KEY = "ВАШ_ANON_PUBLIC_KEY";
+const SUPABASE_KEY = "sb_publishable_FbyMn9oM4faQ10MREoT_xQ_LumfPSLl";
 const ADMIN_PASS = "dota2026";
 
 const TABLE_NAME = "dotaplay";
