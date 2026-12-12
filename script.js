@@ -1,14 +1,26 @@
-cdn.steamstatic.com
+const OPENDOTA = "https://opendota.com";
+
+// Встроенные векторные медали рангов (работают всегда без интернета и блокировок)
+function makeRankSvg(stars, color1, color2, label) {
+    const svg = `<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color1}"/><stop offset="100%" stop-color="${color2}"/></linearGradient></defs>
+        <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="url(#g)" stroke="#ffffff" stroke-width="2.5"/>
+        <polygon points="32,11 51,22 51,42 32,53 13,42 13,22" fill="#141820" opacity="0.75"/>
+        <text x="32" y="37" font-family="Arial" font-weight="bold" font-size="16" fill="${color1}" text-anchor="middle">${label}</text>
+        <text x="32" y="49" font-family="Arial" font-size="9" fill="#ffd700" text-anchor="middle">${"★".repeat(stars)}</text>
+    </svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
 
 const RANK_ICONS = {
-    "Рекрут": CDN + "rank_icons/rank_icon_1.png",
-    "Страж": CDN + "rank_icons/rank_icon_2.png",
-    "Рыцарь": CDN + "rank_icons/rank_icon_3.png",
-    "Герой": CDN + "rank_icons/rank_icon_4.png",
-    "Легенда": CDN + "rank_icons/rank_icon_5.png",
-    "Властелин": CDN + "rank_icons/rank_icon_6.png",
-    "Божество": CDN + "rank_icons/rank_icon_7.png",
-    "Титан": CDN + "rank_icons/rank_icon_8.png"
+    "Рекрут": makeRankSvg(1, "#8c969e", "#4b5257", "I"),
+    "Страж": makeRankSvg(2, "#6ab04c", "#2d5a27", "II"),
+    "Рыцарь": makeRankSvg(3, "#22a6b3", "#135d66", "III"),
+    "Герой": makeRankSvg(4, "#3498db", "#1b4f72", "IV"),
+    "Легенда": makeRankSvg(5, "#9b59b6", "#512e5f", "V"),
+    "Властелин": makeRankSvg(5, "#e67e22", "#7e410d", "VI"),
+    "Божество": makeRankSvg(5, "#f1c40f", "#9a7d0a", "VII"),
+    "Титан": makeRankSvg(5, "#ff3f34", "#8a110a", "VIII")
 };
 
 const defaultPlayers = [
@@ -52,15 +64,15 @@ const META_HEROES = [
         role: "Керри",
         tier: "S+ TIER",
         winrate: "54.8%",
-        img: CDN + "heroes/nevermore.png",
+        slug: "nevermore",
         guide: "Доминирует на линии за счёт койлов и ауры. Быстро фармит лес после покупки Dragon Lance, сносит вышки за секунды.",
         items: [
-            { name: "Power Treads", img: CDN + "items/power_treads.png" },
-            { name: "Dragon Lance", img: CDN + "items/dragon_lance.png" },
-            { name: "BKB", img: CDN + "items/black_king_bar.png" },
-            { name: "Daedalus", img: CDN + "items/greater_crit.png" },
-            { name: "Satanic", img: CDN + "items/satanic.png" },
-            { name: "Swift Blink", img: CDN + "items/swift_blink.png" }
+            ["Power Treads", "power_treads"],
+            ["Dragon Lance", "dragon_lance"],
+            ["BKB", "black_king_bar"],
+            ["Daedalus", "greater_crit"],
+            ["Satanic", "satanic"],
+            ["Swift Blink", "swift_blink"]
         ]
     },
     {
@@ -68,15 +80,15 @@ const META_HEROES = [
         role: "Мидер",
         tier: "S TIER",
         winrate: "53.6%",
-        img: CDN + "heroes/storm_spirit.png",
+        slug: "storm_spirit",
         guide: "Набирает темп с 6-го уровня. С покупкой Witch Blade и Kaya & Sange легко находит одиночные цели по всей карте.",
         items: [
-            { name: "Power Treads", img: CDN + "items/power_treads.png" },
-            { name: "Witch Blade", img: CDN + "items/witch_blade.png" },
-            { name: "Kaya & Sange", img: CDN + "items/kaya_and_sange.png" },
-            { name: "BKB", img: CDN + "items/black_king_bar.png" },
-            { name: "Parasma", img: CDN + "items/devastator.png" },
-            { name: "Hex", img: CDN + "items/sheepstick.png" }
+            ["Power Treads", "power_treads"],
+            ["Witch Blade", "witch_blade"],
+            ["Kaya & Sange", "kaya_and_sange"],
+            ["BKB", "black_king_bar"],
+            ["Parasma", "devastator"],
+            ["Hex", "sheepstick"]
         ]
     },
     {
@@ -84,15 +96,15 @@ const META_HEROES = [
         role: "Оффлейн",
         tier: "S+ TIER",
         winrate: "55.1%",
-        img: CDN + "heroes/axe.png",
+        slug: "axe",
         guide: "Надёжный инициатор патча. Ранний Blink Dagger + Blade Mail гарантируют убийство любого кора за один агр.",
         items: [
-            { name: "Phase Boots", img: CDN + "items/phase_boots.png" },
-            { name: "Blink Dagger", img: CDN + "items/blink.png" },
-            { name: "Blade Mail", img: CDN + "items/blade_mail.png" },
-            { name: "BKB", img: CDN + "items/black_king_bar.png" },
-            { name: "Aghanim", img: CDN + "items/ultimate_scepter.png" },
-            { name: "Overwhelming", img: CDN + "items/overwhelming_blink.png" }
+            ["Phase Boots", "phase_boots"],
+            ["Blink Dagger", "blink"],
+            ["Blade Mail", "blade_mail"],
+            ["BKB", "black_king_bar"],
+            ["Aghanim", "ultimate_scepter"],
+            ["Overwhelming", "overwhelming_blink"]
         ]
     },
     {
@@ -100,15 +112,15 @@ const META_HEROES = [
         role: "Саппорт",
         tier: "S TIER",
         winrate: "53.9%",
-        img: CDN + "heroes/crystal_maiden.png",
+        slug: "crystal_maiden",
         guide: "Обеспечивает команду маной и сильным контролем. В драке держит позиционку с Glimmer Cape и вовремя даёт ультимейт.",
         items: [
-            { name: "Tranquil Boots", img: CDN + "items/tranquil_boots.png" },
-            { name: "Magic Wand", img: CDN + "items/magic_wand.png" },
-            { name: "Glimmer Cape", img: CDN + "items/glimmer_cape.png" },
-            { name: "Force Staff", img: CDN + "items/force_staff.png" },
-            { name: "Blink Dagger", img: CDN + "items/blink.png" },
-            { name: "BKB", img: CDN + "items/black_king_bar.png" }
+            ["Tranquil Boots", "tranquil_boots"],
+            ["Magic Wand", "magic_wand"],
+            ["Glimmer Cape", "glimmer_cape"],
+            ["Force Staff", "force_staff"],
+            ["Blink Dagger", "blink"],
+            ["BKB", "black_king_bar"]
         ]
     },
     {
@@ -116,20 +128,20 @@ const META_HEROES = [
         role: "Керри",
         tier: "S TIER",
         winrate: "54.2%",
-        img: CDN + "heroes/luna.png",
+        slug: "luna",
         guide: "Пылесосит всю карту благодаря отскокам. Выходит в быстрые Manta Style и Butterfly, заходит на хайграунд под Eclipse.",
         items: [
-            { name: "Power Treads", img: CDN + "items/power_treads.png" },
-            { name: "MoM", img: CDN + "items/mask_of_madness.png" },
-            { name: "Manta Style", img: CDN + "items/manta.png" },
-            { name: "BKB", img: CDN + "items/black_king_bar.png" },
-            { name: "Butterfly", img: CDN + "items/butterfly.png" },
-            { name: "Satanic", img: CDN + "items/satanic.png" }
+            ["Power Treads", "power_treads"],
+            ["MoM", "mask_of_madness"],
+            ["Manta Style", "manta"],
+            ["BKB", "black_king_bar"],
+            ["Butterfly", "butterfly"],
+            ["Satanic", "satanic"]
         ]
     }
 ];
 
-let players = JSON.parse(localStorage.getItem('dotaPartyPlayersV4')) || defaultPlayers;
+let players = JSON.parse(localStorage.getItem('dotaPartyPlayersV5')) || defaultPlayers;
 
 function switchTab(tab) {
     const playersSec = document.getElementById('playersSection');
@@ -195,7 +207,6 @@ function renderPlayers() {
         const img = document.createElement('img');
         img.src = rankImg;
         img.className = 'rank-icon';
-        img.onerror = () => { img.style.display = 'none'; };
         const span = document.createElement('span');
         span.textContent = player.rank;
         badge.append(img, span);
@@ -245,15 +256,14 @@ function renderMeta() {
         top.className = 'meta-top';
 
         const portrait = document.createElement('img');
-        portrait.src = hero.img;
+        portrait.src = OPENDOTA + "heroes/" + hero.slug + ".png";
         portrait.className = 'hero-portrait';
 
         const info = document.createElement('div');
         info.className = 'meta-hero-info';
 
         const titleRow = document.createElement('div');
-        titleRow.className = 'meta-hero-title';
-
+titleRow.className = 'meta-hero-title';
 const hName = document.createElement('span');
 hName.className = 'meta-hero-name';
 hName.textContent = hero.name;
@@ -283,11 +293,11 @@ hero.items.forEach((it, idx) => {
 const box = document.createElement('div');
 box.className = 'item-box';
 const iImg = document.createElement('img');
-iImg.src = it.img;
+iImg.src = OPENDOTA + "items/" + it[1] + ".png";
 iImg.className = 'item-img';
 const iName = document.createElement('span');
 iName.className = 'item-name';
-iName.textContent = it.name;
+iName.textContent = it[0];
 box.append(iImg, iName);
 itemsRow.appendChild(box);
 if (idx < hero.items.length - 1) {
@@ -313,7 +323,7 @@ contact: document.getElementById('inputContact').value.trim(),
 desc: document.getElementById('inputDesc').value.trim()
 };
 players.unshift(newPlayer);
-localStorage.setItem('dotaPartyPlayersV4', JSON.stringify(players));
+localStorage.setItem('dotaPartyPlayersV5', JSON.stringify(players));
 document.getElementById('addPlayerForm').reset();
 closeModal();
 renderPlayers();
