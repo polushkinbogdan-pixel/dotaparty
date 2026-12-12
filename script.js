@@ -1,6 +1,11 @@
 sb_publishable_FbyMn9oM4faQ10MREoT_xQ_LumfPSLl
-const SUPABASE_URL = "ВАШ_PROJECT_URL"; 
+// Если пока не создали базу, оставьте как есть — кнопки всё равно будут работать
+const SUPABASE_URL = "ВАШ_PROJECT_URL";
 const SUPABASE_KEY = "ВАШ_ANON_PUBLIC_KEY";
+const ADMIN_PASS = "dota2026"; // Ваш секретный пароль админа
+
+const OPENDOTA = "https://opendota.com";
+const isSupabaseReady = SUPABASE_URL.startsWith("http") && SUPABASE_KEY.length > 20;
 
 const HEADERS = {
     "apikey": SUPABASE_KEY,
@@ -9,64 +14,9 @@ const HEADERS = {
     "Prefer": "return=representation"
 };
 
-let players = [];
-
-// 1. Загрузка всех анкет из общей базы при открытии сайта
-async function loadPlayers() {
-    try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/players?select=*&order=id.desc`, { headers: HEADERS });
-        players = await res.json();
-        renderPlayers();
-    } catch (err) {
-        console.error("Ошибка загрузки:", err);
-    }
-}
-
-// 2. Сохранение новой анкеты в общую базу
-async function addPlayer(event) {
-    event.preventDefault();
-    const newPlayer = {
-        name: document.getElementById('inputName').value.trim(),
-        rank: document.getElementById('inputRank').value,
-        role: document.getElementById('inputRole').value,
-        mode: document.getElementById('inputMode').value,
-        contact: document.getElementById('inputContact').value.trim(),
-        desc: document.getElementById('inputDesc').value.trim()
-    };
-
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/players`, {
-        method: "POST",
-        headers: HEADERS,
-        body: JSON.stringify(newPlayer)
-    });
-
-    if (res.ok) {
-        document.getElementById('addPlayerForm').reset();
-        closeModal();
-        await loadPlayers();
-        showToast('Анкета опубликована для всех!');
-    }
-}
-
-// 3. Удаление анкеты из общей базы (работает только в режиме админа)
-async function deletePlayer(playerId) {
-    if (!isAdmin) return;
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/players?id=eq.${playerId}`, {
-        method: "DELETE",
-        headers: HEADERS
-    });
-
-    if (res.ok) {
-        await loadPlayers();
-        showToast('Анкета удалена у всех пользователей');
-    }
-}
-const OPENDOTA = "https://steamstatic.com";
-const ADMIN_PASS = "polushkinn"; // ВАШ ПАРОЛЬ АДМИНА
-
 let isAdmin = sessionStorage.getItem('dp_admin') === 'true';
 
-// Встроенные медали рангов
+// Встроенные векторные медали рангов
 function makeRankSvg(stars, color1, color2, label) {
     const svg = `<svg xmlns="http://w3.org" viewBox="0 0 64 64">
         <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color1}"/><stop offset="100%" stop-color="${color2}"/></linearGradient></defs>
@@ -91,6 +41,7 @@ const RANK_ICONS = {
 
 const defaultPlayers = [
     {
+        id: "demo1",
         name: "KuroKy_Fan",
         rank: "Властелин",
         role: "4 / 5 (Саппорт)",
@@ -99,28 +50,13 @@ const defaultPlayers = [
         desc: "Ставлю варды, стакаю лес, не горю с ошибок. Ищу уверенного керри для апа Божества. Связь Discord."
     },
     {
+        id: "demo2",
         name: "MidOrFeed_2007",
         rank: "Титан",
         role: "2 (Мидер)",
         mode: "Рейтинг",
         contact: "Discord: midplayer#4412",
         desc: "Сигнатурки: Shadow Fiend, Storm Spirit, Puck. Нужен активный саппорт 4 позиции для контроля рун и гангов."
-    },
-    {
-        name: "PudgeEnjoyer",
-        rank: "Герой",
-        role: "3 (Оффлейн)",
-        mode: "Turbo / All Pick",
-        contact: "Steam ID: 883920145",
-        desc: "Захожу вечером расслабиться в турбо или обычный паб под пиццу. Главное — хорошее настроение и микрофон."
-    },
-    {
-        name: "MorphlingGod",
-        rank: "Легенда",
-        role: "1 (Керри)",
-        mode: "Боевой кубок",
-        contact: "Steam ID: 392019482",
-        desc: "Собираем стак на субботний Battle Cup (Tier 5-6). Нужны тройка и пятёрка с пулом метовых героев."
     }
 ];
 
@@ -209,12 +145,26 @@ const META_HEROES = [
 
 let players = JSON.parse(localStorage.getItem('dotaPartyPlayersV5')) || defaultPlayers;
 
-// Создаем модальное окно входа для админа автоматически (чтобы не зависеть от prompt)
+// Секретный вход администратора (5 кликов по логотипу DOTAPARTY или ?admin=1 в ссылке)
 function initAdminUI() {
-    const adminBtn = document.getElementById('adminBtn');
-    if (adminBtn) {
-        adminBtn.textContent = isAdmin ? '🔓 Админ' : '🔒';
-        adminBtn.onclick = toggleAdmin;
+    if (window.location.search.includes('admin=1') && !isAdmin) {
+        setTimeout(toggleAdmin, 300);
+    }
+
+    const logo = document.querySelector('.logo');
+    let logoClicks = 0;
+    let clickTimer = null;
+    if (logo) {
+        logo.style.cursor = 'pointer';
+        logo.onclick = () => {
+            logoClicks++;
+            clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+            if (logoClicks >= 5) {
+                logoClicks = 0;
+                toggleAdmin();
+            }
+        };
     }
 
     if (!document.getElementById('adminModal')) {
@@ -242,9 +192,7 @@ function toggleAdmin() {
     if (isAdmin) {
         isAdmin = false;
         sessionStorage.removeItem('dp_admin');
-        const btn = document.getElementById('adminBtn');
-        if (btn) btn.textContent = '🔒';
-        showToast('Вы вышли из режима администратора');
+        showToast('Режим администратора выключен');
         renderPlayers();
     } else {
         const modal = document.getElementById('adminModal');
@@ -261,8 +209,6 @@ function submitAdminPass(e) {
     if (input.value === ADMIN_PASS) {
         isAdmin = true;
         sessionStorage.setItem('dp_admin', 'true');
-        const btn = document.getElementById('adminBtn');
-        if (btn) btn.textContent = '🔓 Админ';
         document.getElementById('adminModal').style.display = 'none';
         input.value = '';
         showToast('Режим администратора включён!');
@@ -273,57 +219,125 @@ function submitAdminPass(e) {
     }
 }
 
-function deletePlayer(index) {
-    if (!isAdmin) return;
-    players.splice(index, 1);
-    localStorage.setItem('dotaPartyPlayersV5', JSON.stringify(players));
-    renderPlayers();
-    showToast('Анкета удалена');
-}
-
-function switchTab(tab) {
-    const playersSec = document.getElementById('playersSection');
-    const metaSec = document.getElementById('metaSection');
-    const btnPlayers = document.getElementById('tabPlayersBtn');
-    const btnMeta = document.getElementById('tabMetaBtn');
-    const addBtn = document.getElementById('addAnketaBtn');
-
-    if (tab === 'players') {
-        playersSec.style.display = 'block';
-        metaSec.style.display = 'none';
-        btnPlayers.classList.add('active');
-        btnMeta.classList.remove('active');
-        addBtn.style.display = 'inline-block';
-    } else {
-        playersSec.style.display = 'none';
-        metaSec.style.display = 'block';
-        btnPlayers.classList.remove('active');
-        btnMeta.classList.add('active');
-        addBtn.style.display = 'none';
-        renderMeta();
-    }
-}
-
-function renderPlayers() {
-    const grid = document.getElementById('playersGrid');
-    const rankFilter = document.getElementById('filterRank').value;
-    const roleFilter = document.getElementById('filterRole').value;
-    const modeFilter = document.getElementById('filterMode').value;
-
-    grid.innerHTML = '';
-
-    const filtered = players.filter(p => {
-        return (rankFilter === 'all' || p.rank === rankFilter) &&
-               (roleFilter === 'all' || p.role === roleFilter) &&
-               (modeFilter === 'all' || p.mode === modeFilter);
-    });
-
-    if (filtered.length === 0) {
-        grid.innerHTML = '<p style="color: #8e96a4; grid-column: 1/-1; text-align: center; padding: 40px;">По выбранным фильтрам анкет пока нет.</p>';
+// Загрузка анкет (из Supabase, если настроен, иначе локально)
+async function loadPlayers() {
+    if (!isSupabaseReady) {
+        renderPlayers();
         return;
     }
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/players?select=*&order=id.desc`, { headers: HEADERS });
+        if (res.ok) {
+            const data = await res.json();
+            players = data.length > 0 ? data : defaultPlayers;
+        }
+    } catch (err) {
+        console.error("Ошибка загрузки из Supabase:", err);
+    }
+    renderPlayers();
+}
 
-    filtered.forEach(player => {
+// Добавление анкеты
+async function addPlayer(event) {
+    event.preventDefault();
+    const newPlayer = {
+        name: document.getElementById('inputName').value.trim(),
+        rank: document.getElementById('inputRank').value,
+        role: document.getElementById('inputRole').value,
+        mode: document.getElementById('inputMode').value,
+        contact: document.getElementById('inputContact').value.trim(),
+        desc: document.getElementById('inputDesc').value.trim()
+    };
+
+    if (isSupabaseReady) {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/players`, {
+                method: "POST",
+                headers: HEADERS,
+                body: JSON.stringify(newPlayer)
+            });
+            if (res.ok) {
+                document.getElementById('addPlayerForm').reset();
+                closeModal();
+                await loadPlayers();
+                showToast('Анкета опубликована для всех!');
+                return;
+            }
+        } catch (err) {
+            console.error("Ошибка сохранения:", err);
+        }
+    }
+
+    // Запасной локальный вариант, если ключи Supabase ещё не вписаны
+    newPlayer.id = Date.now();
+layers.unshift(newPlayer);
+localStorage.setItem('dotaPartyPlayersV5', JSON.stringify(players));
+document.getElementById('addPlayerForm').reset();
+closeModal();
+renderPlayers();
+showToast('Анкета опубликована!');
+}
+// Удаление анкеты (только для админа)
+async function deletePlayer(playerId, index) {
+if (!isAdmin) return;
+if (isSupabaseReady && typeof playerId === 'number') {
+try {
+const res = await fetch(${SUPABASE_URL}/rest/v1/players?id=eq.${playerId}, {
+method: "DELETE",
+headers: HEADERS
+});
+if (res.ok) {
+await loadPlayers();
+showToast('Анкета удалена у всех пользователей');
+return;
+}
+} catch (err) {
+console.error("Ошибка удаления:", err);
+}
+}
+players.splice(index, 1);
+localStorage.setItem('dotaPartyPlayersV5', JSON.stringify(players));
+renderPlayers();
+showToast('Анкета удалена');
+}
+function switchTab(tab) {
+const playersSec = document.getElementById('playersSection');
+const metaSec = document.getElementById('metaSection');
+const btnPlayers = document.getElementById('tabPlayersBtn');
+const btnMeta = document.getElementById('tabMetaBtn');
+const addBtn = document.getElementById('addAnketaBtn');
+if (tab === 'players') {
+playersSec.style.display = 'block';
+metaSec.style.display = 'none';
+btnPlayers.classList.add('active');
+btnMeta.classList.remove('active');
+addBtn.style.display = 'inline-block';
+} else {
+playersSec.style.display = 'none';
+metaSec.style.display = 'block';
+btnPlayers.classList.remove('active');
+btnMeta.classList.add('active');
+addBtn.style.display = 'none';
+renderMeta();
+}
+}
+function renderPlayers() {
+const grid = document.getElementById('playersGrid');
+if (!grid) return;
+const rankFilter = document.getElementById('filterRank').value;
+const roleFilter = document.getElementById('filterRole').value;
+const modeFilter = document.getElementById('filterMode').value;
+grid.innerHTML = '';
+const filtered = players.filter(p => {
+return (rankFilter === 'all' || p.rank === rankFilter) &&
+(roleFilter === 'all' || p.role === roleFilter) &&
+(modeFilter === 'all' || p.mode === modeFilter);
+});
+if (filtered.length === 0) {
+grid.innerHTML = 'По выбранным фильтрам анкет пока нет.';
+return;
+}
+filtered.forEach(player => {
 const rankImg = RANK_ICONS[player.rank] || RANK_ICONS["Легенда"];
 const card = document.createElement('div');
 card.className = 'player-card';
@@ -371,7 +385,7 @@ delBtn.textContent = '🗑️';
 delBtn.title = 'Удалить анкету';
 delBtn.style.cssText = 'background: #e03c28; color: #fff; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;';
 const realIndex = players.indexOf(player);
-delBtn.onclick = () => deletePlayer(realIndex);
+delBtn.onclick = () => deletePlayer(player.id, realIndex);
 footer.appendChild(delBtn);
 }
 const topWrap = document.createElement('div');
@@ -382,6 +396,7 @@ grid.appendChild(card);
 }
 function renderMeta() {
 const grid = document.getElementById('metaGrid');
+if (!grid) return;
 const roleFilter = document.getElementById('filterMetaRole').value;
 grid.innerHTML = '';
 META_HEROES.filter(h => roleFilter === 'all' || h.role === roleFilter).forEach(hero => {
@@ -444,23 +459,6 @@ card.append(top, body);
 grid.appendChild(card);
 });
 }
-function addPlayer(event) {
-event.preventDefault();
-const newPlayer = {
-name: document.getElementById('inputName').value.trim(),
-rank: document.getElementById('inputRank').value,
-role: document.getElementById('inputRole').value,
-mode: document.getElementById('inputMode').value,
-contact: document.getElementById('inputContact').value.trim(),
-desc: document.getElementById('inputDesc').value.trim()
-};
-players.unshift(newPlayer);
-localStorage.setItem('dotaPartyPlayersV5', JSON.stringify(players));
-document.getElementById('addPlayerForm').reset();
-closeModal();
-renderPlayers();
-showToast('Анкета успешно опубликована!');
-}
 function copyContact(text) {
 navigator.clipboard.writeText(text).then(() => {
 showToast('Контакт скопирован: ' + text);
@@ -480,4 +478,4 @@ function closeModal() {
 document.getElementById('modalOverlay').style.display = 'none';
 }
 initAdminUI();
-renderPlayers();
+loadPlayers();
