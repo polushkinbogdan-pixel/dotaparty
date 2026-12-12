@@ -1,5 +1,68 @@
+sb_publishable_FbyMn9oM4faQ10MREoT_xQ_LumfPSLl
+const SUPABASE_URL = "ВАШ_PROJECT_URL"; 
+const SUPABASE_KEY = "ВАШ_ANON_PUBLIC_KEY";
+
+const HEADERS = {
+    "apikey": SUPABASE_KEY,
+    "Authorization": "Bearer " + SUPABASE_KEY,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+};
+
+let players = [];
+
+// 1. Загрузка всех анкет из общей базы при открытии сайта
+async function loadPlayers() {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/players?select=*&order=id.desc`, { headers: HEADERS });
+        players = await res.json();
+        renderPlayers();
+    } catch (err) {
+        console.error("Ошибка загрузки:", err);
+    }
+}
+
+// 2. Сохранение новой анкеты в общую базу
+async function addPlayer(event) {
+    event.preventDefault();
+    const newPlayer = {
+        name: document.getElementById('inputName').value.trim(),
+        rank: document.getElementById('inputRank').value,
+        role: document.getElementById('inputRole').value,
+        mode: document.getElementById('inputMode').value,
+        contact: document.getElementById('inputContact').value.trim(),
+        desc: document.getElementById('inputDesc').value.trim()
+    };
+
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/players`, {
+        method: "POST",
+        headers: HEADERS,
+        body: JSON.stringify(newPlayer)
+    });
+
+    if (res.ok) {
+        document.getElementById('addPlayerForm').reset();
+        closeModal();
+        await loadPlayers();
+        showToast('Анкета опубликована для всех!');
+    }
+}
+
+// 3. Удаление анкеты из общей базы (работает только в режиме админа)
+async function deletePlayer(playerId) {
+    if (!isAdmin) return;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/players?id=eq.${playerId}`, {
+        method: "DELETE",
+        headers: HEADERS
+    });
+
+    if (res.ok) {
+        await loadPlayers();
+        showToast('Анкета удалена у всех пользователей');
+    }
+}
 const OPENDOTA = "https://steamstatic.com";
-const ADMIN_PASS = "dota2026"; // ВАШ ПАРОЛЬ АДМИНА
+const ADMIN_PASS = "polushkinn"; // ВАШ ПАРОЛЬ АДМИНА
 
 let isAdmin = sessionStorage.getItem('dp_admin') === 'true';
 
