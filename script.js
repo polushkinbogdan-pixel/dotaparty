@@ -1,3 +1,36 @@
+const ADMIN_PASS = "polushkinn"; // <-- ВАШ СЕКРЕТНЫЙ ПАРОЛЬ АДМИНА
+let isAdmin = sessionStorage.getItem('dp_admin') === 'true';
+
+function toggleAdmin() {
+    if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem('dp_admin');
+        document.getElementById('adminBtn').textContent = '🔒';
+        showToast('Вы вышли из режима администратора');
+        renderPlayers();
+        return;
+    }
+    const pass = prompt("Введите пароль администратора:");
+    if (pass === ADMIN_PASS) {
+        isAdmin = true;
+        sessionStorage.setItem('dp_admin', 'true');
+        document.getElementById('adminBtn').textContent = '🔓 Админ';
+        showToast('Режим администратора включён!');
+        renderPlayers();
+    } else if (pass !== null) {
+        alert("Неверный пароль!");
+    }
+}
+
+function deletePlayer(index) {
+    if (!isAdmin) return;
+    if (confirm("Удалить эту анкету?")) {
+        players.splice(index, 1);
+        localStorage.setItem('dotaPartyPlayersV5', JSON.stringify(players));
+        renderPlayers();
+        showToast('Анкета удалена');
+    }
+}
 const OPENDOTA = "https://opendota.com";
 
 // Встроенные векторные медали рангов (работают всегда без интернета и блокировок)
@@ -227,13 +260,25 @@ function renderPlayers() {
         desc.className = 'card-desc';
         desc.textContent = player.desc;
 
-        const footer = document.createElement('div');
+                const footer = document.createElement('div');
         footer.className = 'card-footer';
+
         const btn = document.createElement('button');
         btn.className = 'btn-copy';
         btn.textContent = '📋 ' + player.contact;
         btn.onclick = () => copyContact(player.contact);
         footer.appendChild(btn);
+
+        if (isAdmin) {
+            const delBtn = document.createElement('button');
+            delBtn.textContent = '🗑️';
+            delBtn.title = 'Удалить анкету';
+            delBtn.style.cssText = 'background: #e03c28; color: #fff; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;';
+            const realIndex = players.indexOf(player);
+            delBtn.onclick = () => deletePlayer(realIndex);
+            footer.appendChild(delBtn);
+        }
+
 
         const topWrap = document.createElement('div');
         topWrap.append(header, tags, desc);
