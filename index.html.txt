@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>DotaParty</title>
+</head>
+<body style="background:#0e1015;color:#fff;font-family:sans-serif">
+<script>
+const html = `
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DotaParty — Поиск друзей и Мета героев Dota 2</title>
+<style>
+:root{--bg:#0e1015;--card:#161a22;--inp:#1e232e;--red:#e03c28;--gold:#c9a252;--green:#2ecc71;--txt:#f0f2f5;--mut:#8e96a4;--brd:#262c3a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh}
+header{background:#181c26;border-bottom:1px solid var(--brd);padding:16px 0;position:sticky;top:0;z-index:50}
+.container{max-width:1160px;margin:0 auto;padding:0 20px}
+.h-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:24px;font-weight:800}.logo span{color:var(--red)}
+.tabs{display:flex;background:var(--inp);padding:4px;border-radius:8px;border:1px solid var(--brd)}
+.t-btn{background:none;border:none;color:var(--mut);padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer}
+.t-btn.active{background:var(--red);color:#fff}
+.btn{background:var(--red);color:#fff;border:none;padding:10px 18px;border-radius:6px;font-weight:700;cursor:pointer}
+.btn:hover{background:#ff4b36}
+.hero{text-align:center;padding:32px 15px 24px}.hero h1{font-size:30px;margin-bottom:8px}.hero p{color:var(--mut)}
+.filters{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:16px;margin-bottom:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;text-transform:uppercase}
+select,input,textarea{width:100%;background:var(--inp);border:1px solid var(--brd);color:var(--txt);padding:10px;border-radius:6px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;padding-bottom:50px}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.c-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.p-name{font-size:18px;font-weight:700}.p-mode{font-size:12px;color:var(--gold)}
+.r-badge{display:flex;align-items:center;gap:8px;background:rgba(201,162,82,.15);color:var(--gold);border:1px solid rgba(201,162,82,.4);padding:4px 12px 4px 6px;border-radius:20px;font-size:12px;font-weight:700}
+.r-icon{width:32px;height:32px;object-fit:contain}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tag{background:var(--inp);padding:4px 10px;border-radius:5px;font-size:12px;font-weight:600}
+.desc{color:var(--mut);font-size:14px;margin-bottom:16px;flex-grow:1}
+.c-foot{border-top:1px solid var(--brd);padding-top:12px}
+.b-copy{width:100%;background:var(--inp);color:#fff;border:1px solid var(--brd);padding:9px;border-radius:6px;font-weight:600;cursor:pointer}
+.b-copy:hover{background:#29303f}
+.m-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:20px;padding-bottom:50px}
+@media(max-width:560px){.m-grid{grid-template-columns:1fr}}
+.m-card{background:var(--card);border:1px solid var(--brd);border-radius:12px;overflow:hidden}
+.m-top{display:flex;align-items:center;gap:14px;padding:16px;background:#1d222d;border-bottom:1px solid var(--brd)}
+.h-img{width:92px;height:52px;border-radius:6px;object-fit:cover;border:1px solid var(--gold)}
+.tier{background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px}
+.wr{color:var(--green);font-weight:700;font-size:13px;margin-top:4px}
+.m-body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.items{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.i-box{display:flex;flex-direction:column;align-items:center;width:54px;text-align:center}
+.i-img{width:46px;height:34px;border-radius:4px;border:1px solid #353d4f;object-fit:cover}
+.i-name{font-size:10px;color:var(--mut);margin-top:3px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);justify-content:center;align-items:center;padding:20px;z-index:100}
+.modal{background:var(--card);border:1px solid var(--brd);border-radius:12px;width:100%;max-width:440px;padding:22px}
+.fg{margin-bottom:12px}
+.toast{position:fixed;bottom:20px;right:20px;background:#1f8b4c;color:#fff;padding:12px 18px;border-radius:8px;font-weight:600;opacity:0;transition:.3s;z-index:200}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="container h-in">
+<div class="logo">⚔️ DOTA<span>PARTY</span></div>
+<div class="tabs">
+<button class="t-btn active" id="b1" onclick="tab('p')">👥 Поиск тиммейтов</button>
+<button class="t-btn" id="b2" onclick="tab('m')">🔥 Мета героев и сборки</button>
+</div>
+<button class="btn" id="addB" onclick="document.getElementById('mBg').style.display='flex'">+ Разместить анкету</button>
+</div></header>
+<main class="container">
+<div id="secP">
+<div class="hero"><h1>Найди адекватную пати в Dota 2</h1><p>Выбирай тиммейтов по рангу, роли и режиму игры.</p></div>
+<div class="filters">
+<div><label>Ранг</label><select id="fR" onchange="renderP()"><option value="all">Любой ранг</option><option value="Рекрут">Рекрут</option><option value="Страж">Страж</option><option value="Рыцарь">Рыцарь</option><option value="Герой">Герой</option><option value="Легенда">Легенда</option><option value="Властелин">Властелин</option><option value="Божество">Божество</option><option value="Титан">Титан</option></select></div>
+<div><label>Позиция</label><select id="fP" onchange="renderP()"><option value="all">Все позиции</option><option value="1 (Керри)">1 (Керри)</option><option value="2 (Мидер)">2 (Мидер)</option><option value="3 (Оффлейн)">3 (Оффлейн)</option><option value="4 / 5 (Саппорт)">4 / 5 (Саппорт)</option></select></div>
+<div><label>Режим</label><select id="fM" onchange="renderP()"><option value="all">Все режимы</option><option value="Рейтинг">Рейтинг</option><option value="Turbo / All Pick">Turbo / All Pick</option><option value="Боевой кубок">Боевой кубок</option></select></div>
+</div>
+<div class="grid" id="pGrid"></div>
+</div>
+<div id="secM" style="display:none">
+<div class="hero"><h1>Актуальная мета и сборки Dota 2</h1><p>Лучшие герои патча, порядок сборки предметов и советы.</p></div>
+<div class="filters">
+<div><label>Роль героя</label><select id="fMR" onchange="renderM()"><option value="all">Все роли</option><option value="Керри">Керри</option><option value="Мидер">Мидер</option><option value="Оффлейн">Оффлейн</option><option value="Саппорт">Саппорт</option></select></div>
+</div>
+<div class="m-grid" id="mGrid"></div>
+</div>
+</main>
+<div class="modal-bg" id="mBg" onclick="if(event.target===this)this.style.display='none'">
+<div class="modal">
+<div style="display:flex;justify-content:space-between;margin-bottom:15px"><h2>Новая анкета</h2><button onclick="document.getElementById('mBg').style.display='none'" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer">×</button></div>
+<form onsubmit="addP(event)">
+<div class="fg"><label>Никнейм</label><input id="iN" required placeholder="ShadowFiend_99"></div>
+<div class="fg"><label>Ранг</label><select id="iR"><option>Рекрут</option><option>Страж</option><option>Рыцарь</option><option>Герой</option><option selected>Легенда</option><option>Властелин</option><option>Божество</option><option>Титан</option></select></div>
+<div class="fg"><label>Позиция</label><select id="iP"><option>1 (Керри)</option><option>2 (Мидер)</option><option>3 (Оффлейн)</option><option>4 / 5 (Саппорт)</option></select></div>
+<div class="fg"><label>Режим</label><select id="iM"><option>Рейтинг</option><option>Turbo / All Pick</option><option>Боевой кубок</option></select></div>
+<div class="fg"><label>Steam ID или Discord</label><input id="iC" required placeholder="Steam ID: 123456789"></div>
+<div class="fg"><label>О себе</label><textarea id="iD" rows="2" required placeholder="Ищу саппорта, связь Discord"></textarea></div>
+<button class="btn" style="width:100%">Опубликовать</button>
+</form>
+</div>
+</div>
+<div class="toast" id="toast">Скопировано!</div>
+<script>
+const CDN="https://steamstatic.com";
+const RANKS={"Рекрут":CDN+"rank_icons/rank_icon_1.png","Страж":CDN+"rank_icons/rank_icon_2.png","Рыцарь":CDN+"rank_icons/rank_icon_3.png","Герой":CDN+"rank_icons/rank_icon_4.png","Легенда":CDN+"rank_icons/rank_icon_5.png","Властелин":CDN+"rank_icons/rank_icon_6.png","Божество":CDN+"rank_icons/rank_icon_7.png","Титан":CDN+"rank_icons/rank_icon_8.png"};
+let list=JSON.parse(localStorage.getItem('dp_v3'))||[
+{n:"KuroKy_Fan",r:"Властелин",p:"4 / 5 (Саппорт)",m:"Рейтинг",c:"Steam ID: 104829310",d:"Ставлю варды, стакаю лес, без токсичности. Ищу керри для апа Божества."},
+{n:"MidOrFeed_2007",r:"Титан",p:"2 (Мидер)",m:"Рейтинг",c:"Discord: midplayer#4412",d:"Сигнатурки: Shadow Fiend, Storm Spirit, Puck. Нужен активный саппорт 4 позиции."},
+{n:"PudgeEnjoyer",r:"Герой",p:"3 (Оффлейн)",m:"Turbo / All Pick",c:"Steam ID: 883920145",d:"Захожу вечером расслабиться в турбо или паб. Главное — микрофон и хорошее настроение."},
+{n:"MorphlingGod",r:"Легенда",p:"1 (Керри)",m:"Боевой кубок",c:"Steam ID: 392019482",d:"Собираем стак на субботний Battle Cup. Нужны тройка и пятёрка."}
+];
+const META=[
+{n:"Shadow Fiend",r:"Керри",t:"S+ TIER",w:"54.8%",img:CDN+"heroes/nevermore.png",g:"Доминирует на линии за счёт койлов. Быстро фармит лес после покупки Dragon Lance и сносит вышки.",it:[["Power Treads","power_treads"],["Dragon Lance","dragon_lance"],["BKB","black_king_bar"],["Daedalus","greater_crit"],["Satanic","satanic"],["Swift Blink","swift_blink"]]},
+{n:"Storm Spirit",r:"Мидер",t:"S TIER",w:"53.6%",img:CDN+"heroes/storm_spirit.png",g:"Набирает темп с 6 уровня. С Witch Blade и Kaya & Sange легко ловит одиночные цели по всей карте.",it:[["Power Treads","power_treads"],["Witch Blade","witch_blade"],["Kaya & Sange","kaya_and_sange"],["BKB","black_king_bar"],["Parasma","devastator"],["Hex","sheepstick"]]},
+{n:"Axe",r:"Оффлейн",t:"S+ TIER",w:"55.1%",img:CDN+"heroes/axe.png",g:"Надёжный инициатор. Ранний Blink Dagger + Blade Mail гарантируют убийство любого кора за один агр.",it:[["Phase Boots","phase_boots"],["Blink Dagger","blink"],["Blade Mail","blade_mail"],["BKB","black_king_bar"],["Aghanim","ultimate_scepter"],["Overwhelming","overwhelming_blink"]]},
+{n:"Crystal Maiden",r:"Саппорт",t:"S TIER",w:"53.9%",img:CDN+"heroes/crystal_maiden.png",g:"Даёт команде реген маны и контроль. В драке держит позиционку с Glimmer Cape и ультует в нужный момент.",it:[["Tranquil Boots","tranquil_boots"],["Magic Wand","magic_wand"],["Glimmer Cape","glimmer_cape"],["Force Staff","force_staff"],["Blink Dagger","blink"],["BKB","black_king_bar"]]},
+{n:"Luna",r:"Керри",t:"S TIER",w:"54.2%",img:CDN+"heroes/luna.png",g:"Быстро пылесосит карту за счёт глейвов. Выходит в Manta Style и Butterfly, заходит на хайграунд под ультой.",it:[["Power Treads","power_treads"],["MoM","mask_of_madness"],["Manta Style","manta"],["BKB","black_king_bar"],["Butterfly","butterfly"],["Satanic","satanic"]]}
+];
+function tab(x){
+document.getElementById('secP').style.display=x==='p'?'block':'none';
+document.getElementById('secM').style.display=x==='m'?'block':'none';
+document.getElementById('b1').className='t-btn'+(x==='p'?' active':'');
+document.getElementById('b2').className='t-btn'+(x==='m'?' active':'');
+document.getElementById('addB').style.display=x==='p'?'inline-block':'none';
+if(x==='m')renderM();
+}
+function renderP(){
+const g=document.getElementById('pGrid'),r=document.getElementById('fR').value,p=document.getElementById('fP').value,m=document.getElementById('fM').value;
+g.innerHTML='';
+list.filter(x=>(r==='all'||x.r===r)&&(p==='all'||x.p===p)&&(m==='all'||x.m===m)).forEach(x=>{
+g.innerHTML+=''+x.n+''+x.m+''+x.r+'Роль: '+x.p+'🎙️ Микрофон'+x.d+'📋 '+x.c+'';
+});
+}
+function renderM(){
+const g=document.getElementById('mGrid'),r=document.getElementById('fMR').value;
+g.innerHTML='';
+META.filter(x=>r==='all'||x.r===r).forEach(h=>{
+const its=h.it.map((i,idx)=>''+i[0]+''+(idx<h.it.length-1?'›':'')).join('');
+g.innerHTML+=''+h.n+''+h.t+''+h.r+'📈 Винрейт: '+h.w+''+h.g+'⚔️ СБОРКА ПРЕДМЕТОВ'+its+'';
+});
+}
+function addP(e){
+e.preventDefault();
+list.unshift({n:document.getElementById('iN').value,r:document.getElementById('iR').value,p:document.getElementById('iP').value,m:document.getElementById('iM').value,c:document.getElementById('iC').value,d:document.getElementById('iD').value});
+localStorage.setItem('dp_v3',JSON.stringify(list));
+document.getElementById('mBg').style.display='none';e.target.reset();renderP();toast('Анкета добавлена!');
+}
+function cp(t){navigator.clipboard.writeText(t);toast('Скопировано: '+t);}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+renderP();
+
+
+
+`;
+document.open();
+document.write(html);
+document.close();
