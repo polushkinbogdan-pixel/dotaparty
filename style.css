@@ -54,7 +54,9 @@ header {
     letter-spacing: 1px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
 }
 
 .logo span {
@@ -99,7 +101,7 @@ header {
     font-weight: 700;
     font-size: 14px;
     cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
+    transition: background 0.2s;
 }
 
 .btn-primary:hover {
@@ -173,12 +175,6 @@ select:focus, input:focus, textarea:focus {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: border-color 0.2s, transform 0.2s;
-}
-
-.player-card:hover {
-    border-color: #3c465c;
-    transform: translateY(-2px);
 }
 
 .card-header {
@@ -261,11 +257,20 @@ select:focus, input:focus, textarea:focus {
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s;
 }
 
 .btn-copy:hover {
     background-color: #29303f;
+}
+
+.btn-del {
+    background-color: var(--accent-red);
+    color: #fff;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
 }
 
 .meta-grid {
