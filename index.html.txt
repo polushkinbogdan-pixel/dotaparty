@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DotaParty — Поиск друзей и Мета героев Dota 2</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="container header-inner">
+        <div class="logo" id="siteLogo">⚔️ DOTA<span>PARTY</span></div>
+        
+        <div class="nav-tabs">
+            <button class="tab-btn active" id="tabPlayersBtn">👥 Поиск тиммейтов</button>
+            <button class="tab-btn" id="tabMetaBtn">🔥 Мета героев и сборки</button>
+        </div>
+
+        <button class="btn-primary" id="addAnketaBtn">+ Разместить анкету</button>
+    </div>
+</header>
+
+<main class="container">
+    <div id="playersSection">
+        <section class="hero-banner">
+            <h1>Найди адекватную пати в Dota 2</h1>
+            <p>Выбирай тиммейтов по рангу, роли и цели игры — от спокойного турбо до рейтинга.</p>
+        </section>
+
+        <section class="filters">
+            <div class="filter-group">
+                <label>Ранг</label>
+                <select id="filterRank">
+                    <option value="all">Любой ранг</option>
+                    <option value="Рекрут">Рекрут</option>
+                    <option value="Страж">Страж</option>
+                    <option value="Рыцарь">Рыцарь</option>
+                    <option value="Герой">Герой</option>
+                    <option value="Легенда">Легенда</option>
+                    <option value="Властелин">Властелин</option>
+                    <option value="Божество">Божество</option>
+                    <option value="Титан">Титан</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Позиция</label>
+                <select id="filterRole">
+                    <option value="all">Все позиции</option>
+                    <option value="1 (Керри)">1 (Керри)</option>
+                    <option value="2 (Мидер)">2 (Мидер)</option>
+                    <option value="3 (Оффлейн)">3 (Оффлейн)</option>
+                    <option value="4 / 5 (Саппорт)">4 / 5 (Саппорт)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Режим</label>
+                <select id="filterMode">
+                    <option value="all">Все режимы</option>
+                    <option value="Рейтинг">Рейтинг</option>
+                    <option value="Turbo / All Pick">Turbo / All Pick</option>
+                    <option value="Боевой кубок">Боевой кубок</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="players-grid" id="playersGrid"></section>
+    </div>
+
+    <div id="metaSection" style="display: none;">
+        <section class="hero-banner">
+            <h1>Актуальная мета и сборки Dota 2</h1>
+            <p>Лучшие герои патча, порядок сборки предметов и советы по игре.</p>
+        </section>
+
+        <section class="filters">
+            <div class="filter-group">
+                <label>Роль героя</label>
+                <select id="filterMetaRole">
+                    <option value="all">Все роли</option>
+                    <option value="Керри">Керри</option>
+                    <option value="Мидер">Мидер</option>
+                    <option value="Оффлейн">Оффлейн</option>
+                    <option value="Саппорт">Саппорт</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="meta-grid" id="metaGrid"></section>
+    </div>
+</main>
+
+<!-- Окно создания анкеты -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Новая анкета игрока</h2>
+            <button class="close-btn" id="closeModalBtn">&times;</button>
+        </div>
+        <form id="addPlayerForm">
+            <div class="form-group">
+                <label>Никнейм</label>
+                <input type="text" id="inputName" required placeholder="Например: ShadowFiend_99">
+            </div>
+            <div class="form-group">
+                <label>Ранг</label>
+                <select id="inputRank">
+                    <option value="Рекрут">Рекрут</option>
+                    <option value="Страж">Страж</option>
+                    <option value="Рыцарь">Рыцарь</option>
+                    <option value="Герой">Герой</option>
+                    <option value="Легенда" selected>Легенда</option>
+                    <option value="Властелин">Властелин</option>
+                    <option value="Божество">Божество</option>
+                    <option value="Титан">Титан</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Позиция</label>
+                <select id="inputRole">
+                    <option value="1 (Керри)">1 (Керри)</option>
+                    <option value="2 (Мидер)">2 (Мидер)</option>
+                    <option value="3 (Оффлейн)">3 (Оффлейн)</option>
+                    <option value="4 / 5 (Саппорт)">4 / 5 (Саппорт)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Режим</label>
+                <select id="inputMode">
+                    <option value="Рейтинг">Рейтинг</option>
+                    <option value="Turbo / All Pick">Turbo / All Pick</option>
+                    <option value="Боевой кубок">Боевой кубок</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Steam ID или Discord</label>
+                <input type="text" id="inputContact" required placeholder="Steam ID: 123456789">
+            </div>
+            <div class="form-group">
+                <label>О себе</label>
+                <textarea id="inputDesc" rows="2" required placeholder="Ищу саппорта, связь Discord"></textarea>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Опубликовать</button>
+        </form>
+    </div>
+</div>
+
+<!-- Скрытое окно входа админа -->
+<div class="modal-overlay" id="adminModal">
+    <div class="modal" style="max-width: 340px;">
+        <div class="modal-header">
+            <h2>Вход администратора</h2>
+            <button class="close-btn" id="closeAdminBtn">&times;</button>
+        </div>
+        <form id="adminForm">
+            <div class="form-group">
+                <label>Секретный пароль</label>
+                <input type="password" id="adminPassInput" required placeholder="Введите пароль...">
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Войти</button>
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast">Скопировано!</div>
+<script src="script.js"></script>
+</body>
+</html>
