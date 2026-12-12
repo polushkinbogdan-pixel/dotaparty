@@ -1,8 +1,7 @@
-sb_publishable_FbyMn9oM4faQ10MREoT_xQ_LumfPSLl
-// Если пока не создали базу, оставьте как есть — кнопки всё равно будут работать
-const SUPABASE_URL = "https://kzzpgmyvhgndexdmadlx.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_FbyMn9oM4faQ10MREoT_xQ_LumfPSLl";
-const ADMIN_PASS = "dota2026"; // Ваш секретный пароль админа
+// НАСТРОЙКИ SUPABASE (Вставьте ваши URL и Key из Project Settings -> API)
+const SUPABASE_URL = "ВАШ_PROJECT_URL";
+const SUPABASE_KEY = "ВАШ_ANON_PUBLIC_KEY";
+const ADMIN_PASS = "dota2026";
 
 const OPENDOTA = "https://opendota.com";
 const isSupabaseReady = SUPABASE_URL.startsWith("http") && SUPABASE_KEY.length > 20;
@@ -16,7 +15,6 @@ const HEADERS = {
 
 let isAdmin = sessionStorage.getItem('dp_admin') === 'true';
 
-// Встроенные векторные медали рангов
 function makeRankSvg(stars, color1, color2, label) {
     const svg = `<svg xmlns="http://w3.org" viewBox="0 0 64 64">
         <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color1}"/><stop offset="100%" stop-color="${color2}"/></linearGradient></defs>
@@ -143,83 +141,22 @@ const META_HEROES = [
     }
 ];
 
-let players = JSON.parse(localStorage.getItem('dotaPartyPlayersV5')) || defaultPlayers;
+let players = JSON.parse(localStorage.getItem('dotaPartyPlayersV6')) || defaultPlayers;
 
-// Секретный вход администратора (5 кликов по логотипу DOTAPARTY или ?admin=1 в ссылке)
-function initAdminUI() {
-    if (window.location.search.includes('admin=1') && !isAdmin) {
-        setTimeout(toggleAdmin, 300);
-    }
-
-    const logo = document.querySelector('.logo');
-    let logoClicks = 0;
-    let clickTimer = null;
-    if (logo) {
-        logo.style.cursor = 'pointer';
-        logo.onclick = () => {
-            logoClicks++;
-            clearTimeout(clickTimer);
-            clickTimer = setTimeout(() => { logoClicks = 0; }, 1500);
-            if (logoClicks >= 5) {
-                logoClicks = 0;
-                toggleAdmin();
-            }
-        };
-    }
-
-    if (!document.getElementById('adminModal')) {
-        const modalHtml = `
-        <div class="modal-overlay" id="adminModal" onclick="if(event.target===this)this.style.display='none'">
-            <div class="modal" style="max-width: 340px;">
-                <div class="modal-header">
-                    <h2>Вход администратора</h2>
-                    <button class="close-btn" onclick="document.getElementById('adminModal').style.display='none'">&times;</button>
-                </div>
-                <form onsubmit="submitAdminPass(event)">
-                    <div class="form-group">
-                        <label>Секретный пароль</label>
-                        <input type="password" id="adminPassInput" required placeholder="Введите пароль...">
-                    </div>
-                    <button type="submit" class="btn-primary" style="width: 100%;">Войти</button>
-                </form>
-            </div>
-        </div>`;
-        document.body.insertAdjacentHTML('beforeend', modalHtml);
-    }
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
-function toggleAdmin() {
-    if (isAdmin) {
-        isAdmin = false;
-        sessionStorage.removeItem('dp_admin');
-        showToast('Режим администратора выключен');
-        renderPlayers();
-    } else {
-        const modal = document.getElementById('adminModal');
-        if (modal) {
-            modal.style.display = 'flex';
-            setTimeout(() => document.getElementById('adminPassInput').focus(), 50);
-        }
-    }
+function copyContact(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        showToast('Контакт скопирован: ' + text);
+    });
 }
 
-function submitAdminPass(e) {
-    e.preventDefault();
-    const input = document.getElementById('adminPassInput');
-    if (input.value === ADMIN_PASS) {
-        isAdmin = true;
-        sessionStorage.setItem('dp_admin', 'true');
-        document.getElementById('adminModal').style.display = 'none';
-        input.value = '';
-        showToast('Режим администратора включён!');
-        renderPlayers();
-    } else {
-        showToast('❌ Неверный пароль!');
-        input.value = '';
-    }
-}
-
-// Загрузка анкет (из Supabase, если настроен, иначе локально)
 async function loadPlayers() {
     if (!isSupabaseReady) {
         renderPlayers();
@@ -232,12 +169,11 @@ async function loadPlayers() {
             players = data.length > 0 ? data : defaultPlayers;
         }
     } catch (err) {
-        console.error("Ошибка загрузки из Supabase:", err);
+        console.error(err);
     }
     renderPlayers();
 }
 
-// Добавление анкеты
 async function addPlayer(event) {
     event.preventDefault();
     const newPlayer = {
@@ -258,101 +194,90 @@ async function addPlayer(event) {
             });
             if (res.ok) {
                 document.getElementById('addPlayerForm').reset();
-                closeModal();
+                document.getElementById('modalOverlay').style.display = 'none';
                 await loadPlayers();
                 showToast('Анкета опубликована для всех!');
                 return;
             }
         } catch (err) {
-            console.error("Ошибка сохранения:", err);
+            console.error(err);
         }
     }
 
-    // Запасной локальный вариант, если ключи Supabase ещё не вписаны
     newPlayer.id = Date.now();
-layers.unshift(newPlayer);
-localStorage.setItem('dotaPartyPlayersV5', JSON.stringify(players));
-document.getElementById('addPlayerForm').reset();
-closeModal();
-renderPlayers();
-showToast('Анкета опубликована!');
+    players.unshift(newPlayer);
+    localStorage.setItem('dotaPartyPlayersV6', JSON.stringify(players));
+    document.getElementById('addPlayerForm').reset();
+    document.getElementById('modalOverlay').style.display = 'none';
+    renderPlayers();
+    showToast('Анкета опубликована!');
 }
-// Удаление анкеты (только для админа)
+
 async function deletePlayer(playerId, index) {
-if (!isAdmin) return;
-if (isSupabaseReady && typeof playerId === 'number') {
-try {
-const res = await fetch(${SUPABASE_URL}/rest/v1/players?id=eq.${playerId}, {
-method: "DELETE",
-headers: HEADERS
-});
-if (res.ok) {
-await loadPlayers();
-showToast('Анкета удалена у всех пользователей');
-return;
+    if (!isAdmin) return;
+
+    if (isSupabaseReady && typeof playerId === 'number') {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/players?id=eq.${playerId}`, {
+                method: "DELETE",
+                headers: HEADERS
+            });
+            if (res.ok) {
+                await loadPlayers();
+                showToast('Анкета удалена у всех пользователей');
+                return;
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    players.splice(index, 1);
+    localStorage.setItem('dotaPartyPlayersV6', JSON.stringify(players));
+    renderPlayers();
+    showToast('Анкета удалена');
 }
-} catch (err) {
-console.error("Ошибка удаления:", err);
-}
-}
-players.splice(index, 1);
-localStorage.setItem('dotaPartyPlayersV5', JSON.stringify(players));
-renderPlayers();
-showToast('Анкета удалена');
-}
-function switchTab(tab) {
-const playersSec = document.getElementById('playersSection');
-const metaSec = document.getElementById('metaSection');
-const btnPlayers = document.getElementById('tabPlayersBtn');
-const btnMeta = document.getElementById('tabMetaBtn');
-const addBtn = document.getElementById('addAnketaBtn');
-if (tab === 'players') {
-playersSec.style.display = 'block';
-metaSec.style.display = 'none';
-btnPlayers.classList.add('active');
-btnMeta.classList.remove('active');
-addBtn.style.display = 'inline-block';
-} else {
-playersSec.style.display = 'none';
-metaSec.style.display = 'block';
-btnPlayers.classList.remove('active');
-btnMeta.classList.add('active');
-addBtn.style.display = 'none';
-renderMeta();
-}
-}
+
 function renderPlayers() {
-const grid = document.getElementById('playersGrid');
-if (!grid) return;
-const rankFilter = document.getElementById('filterRank').value;
-const roleFilter = document.getElementById('filterRole').value;
-const modeFilter = document.getElementById('filterMode').value;
-grid.innerHTML = '';
-const filtered = players.filter(p => {
-return (rankFilter === 'all' || p.rank === rankFilter) &&
-(roleFilter === 'all' || p.role === roleFilter) &&
-(modeFilter === 'all' || p.mode === modeFilter);
-});
-if (filtered.length === 0) {
-grid.innerHTML = 'По выбранным фильтрам анкет пока нет.';
-return;
-}
-filtered.forEach(player => {
-const rankImg = RANK_ICONS[player.rank] || RANK_ICONS["Легенда"];
-const card = document.createElement('div');
-card.className = 'player-card';
-const header = document.createElement('div');
-header.className = 'card-header';
-const info = document.createElement('div');
-const nameEl = document.createElement('div');
-nameEl.className = 'player-name';
-nameEl.textContent = player.name;
-const modeEl = document.createElement('div');
-modeEl.className = 'player-mode';
-modeEl.textContent = player.mode;
-info.append(nameEl, modeEl);
-const badge = document.createElement('div');
-badge.className = 'rank-badge';
+    const grid = document.getElementById('playersGrid');
+    if (!grid) return;
+
+    const rankFilter = document.getElementById('filterRank').value;
+    const roleFilter = document.getElementById('filterRole').value;
+    const modeFilter = document.getElementById('filterMode').value;
+
+    grid.innerHTML = '';
+
+    const filtered = players.filter(p => {
+        return (rankFilter === 'all' || p.rank === rankFilter) &&
+               (roleFilter === 'all' || p.role === roleFilter) &&
+               (modeFilter === 'all' || p.mode === modeFilter);
+    });
+
+    if (filtered.length === 0) {
+        grid.innerHTML = '<p style="color: #8e96a4; grid-column: 1/-1; text-align: center; padding: 40px;">По выбранным фильтрам анкет пока нет.</p>';
+        return;
+    }
+
+    filtered.forEach(player => {
+        const rankImg = RANK_ICONS[player.rank] || RANK_ICONS["Легенда"];
+        const card = document.createElement('div');
+        card.className = 'player-card';
+
+        const header = document.createElement('div');
+        header.className = 'card-header';
+
+        const info = document.createElement('div');
+        const nameEl = document.createElement('div');
+        nameEl.className = 'player-name';
+        nameEl.textContent = player.name;
+        const modeEl = document.createElement('div');
+        modeEl.className = 'player-mode';
+        modeEl.textContent = player.mode;
+        info.append(nameEl, modeEl);
+
+        const badge = document.createElement('div');
+        badge.className = 'rank-badge';
 const img = document.createElement('img');
 img.src = rankImg;
 img.className = 'rank-icon';
@@ -381,9 +306,9 @@ btn.onclick = () => copyContact(player.contact);
 footer.appendChild(btn);
 if (isAdmin) {
 const delBtn = document.createElement('button');
+delBtn.className = 'btn-del';
 delBtn.textContent = '🗑️';
 delBtn.title = 'Удалить анкету';
-delBtn.style.cssText = 'background: #e03c28; color: #fff; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;';
 const realIndex = players.indexOf(player);
 delBtn.onclick = () => deletePlayer(player.id, realIndex);
 footer.appendChild(delBtn);
@@ -459,23 +384,85 @@ card.append(top, body);
 grid.appendChild(card);
 });
 }
-function copyContact(text) {
-navigator.clipboard.writeText(text).then(() => {
-showToast('Контакт скопирован: ' + text);
+// Подключение всех событий после загрузки страницы
+document.addEventListener('DOMContentLoaded', () => {
+const playersSec = document.getElementById('playersSection');
+const metaSec = document.getElementById('metaSection');
+const btnPlayers = document.getElementById('tabPlayersBtn');
+const btnMeta = document.getElementById('tabMetaBtn');
+const addBtn = document.getElementById('addAnketaBtn');
+const modalOverlay = document.getElementById('modalOverlay');
+const adminModal = document.getElementById('adminModal');
+btnPlayers.addEventListener('click', () => {
+playersSec.style.display = 'block';
+metaSec.style.display = 'none';
+btnPlayers.classList.add('active');
+btnMeta.classList.remove('active');
+addBtn.style.display = 'inline-block';
 });
+btnMeta.addEventListener('click', () => {
+playersSec.style.display = 'none';
+metaSec.style.display = 'block';
+btnPlayers.classList.remove('active');
+btnMeta.classList.add('active');
+addBtn.style.display = 'none';
+renderMeta();
+});
+addBtn.addEventListener('click', () => {
+modalOverlay.style.display = 'flex';
+});
+document.getElementById('closeModalBtn').addEventListener('click', () => {
+modalOverlay.style.display = 'none';
+});
+modalOverlay.addEventListener('click', (e) => {
+if (e.target === modalOverlay) modalOverlay.style.display = 'none';
+});
+document.getElementById('addPlayerForm').addEventListener('submit', addPlayer);
+document.getElementById('filterRank').addEventListener('change', renderPlayers);
+document.getElementById('filterRole').addEventListener('change', renderPlayers);
+document.getElementById('filterMode').addEventListener('change', renderPlayers);
+document.getElementById('filterMetaRole').addEventListener('change', renderMeta);
+// Скрытый вход админа (5 кликов по логотипу)
+const logo = document.getElementById('siteLogo');
+let logoClicks = 0;
+let clickTimer = null;
+logo.addEventListener('click', () => {
+logoClicks++;
+clearTimeout(clickTimer);
+clickTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+if (logoClicks >= 5) {
+logoClicks = 0;
+if (isAdmin) {
+isAdmin = false;
+sessionStorage.removeItem('dp_admin');
+showToast('Режим администратора выключен');
+renderPlayers();
+} else {
+adminModal.style.display = 'flex';
+document.getElementById('adminPassInput').focus();
 }
-function showToast(msg) {
-const toast = document.getElementById('toast');
-if (!toast) return;
-toast.textContent = msg;
-toast.classList.add('show');
-setTimeout(() => toast.classList.remove('show'), 2500);
 }
-function openModal() {
-document.getElementById('modalOverlay').style.display = 'flex';
+});
+document.getElementById('closeAdminBtn').addEventListener('click', () => {
+adminModal.style.display = 'none';
+});
+adminModal.addEventListener('click', (e) => {
+if (e.target === adminModal) adminModal.style.display = 'none';
+});
+document.getElementById('adminForm').addEventListener('submit', (e) => {
+e.preventDefault();
+const input = document.getElementById('adminPassInput');
+if (input.value === ADMIN_PASS) {
+isAdmin = true;
+sessionStorage.setItem('dp_admin', 'true');
+adminModal.style.display = 'none';
+input.value = '';
+showToast('Режим администратора включён!');
+renderPlayers();
+} else {
+showToast('❌ Неверный пароль!');
+input.value = '';
 }
-function closeModal() {
-document.getElementById('modalOverlay').style.display = 'none';
-}
-initAdminUI();
+});
 loadPlayers();
+});
