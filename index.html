@@ -1,837 +1,162 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DotaParty — Поиск друзей и Мета героев Dota 2</title>
-    <style>
-        :root {
-            --bg-dark: #0e1015;
-            --bg-card: #161a22;
-            --bg-input: #1e232e;
-            --accent-red: #e03c28;
-            --accent-red-hover: #ff4b36;
-            --accent-gold: #c9a252;
-            --accent-green: #2ecc71;
-            --text-main: #f0f2f5;
-            --text-muted: #8e96a4;
-            --border-color: #262c3a;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
-
-        header {
-            background: linear-gradient(180deg, #181c26 0%, var(--bg-dark) 100%);
-            border-bottom: 1px solid var(--border-color);
-            padding: 16px 0;
-            position: sticky;
-            top: 0;
-            z-index: 50;
-        }
-
-        .container {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        .header-inner {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .logo {
-            font-size: 24px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .logo span {
-            color: var(--accent-red);
-        }
-
-        /* Навигация по вкладкам */
-        .nav-tabs {
-            display: flex;
-            background-color: var(--bg-input);
-            padding: 4px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-        }
-
-        .tab-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            padding: 8px 18px;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .tab-btn.active {
-            background-color: var(--accent-red);
-            color: #fff;
-        }
-
-        .tab-btn:hover:not(.active) {
-            color: #fff;
-        }
-
-        .btn-primary {
-            background-color: var(--accent-red);
-            color: #fff;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
-        }
-
-        .btn-primary:hover {
-            background-color: var(--accent-red-hover);
-        }
-
-        .hero-banner {
-            text-align: center;
-            padding: 36px 20px 26px;
-        }
-
-        .hero-banner h1 {
-            font-size: 32px;
-            margin-bottom: 8px;
-        }
-
-        .hero-banner p {
-            color: var(--text-muted);
-            font-size: 15px;
-            max-width: 620px;
-            margin: 0 auto;
-        }
-
-        /* Фильтры */
-        .filters {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 18px;
-            margin-bottom: 28px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
-
-        .filter-group label {
-            display: block;
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        select, input, textarea {
-            width: 100%;
-            background-color: var(--bg-input);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 10px 12px;
-            border-radius: 6px;
-            font-size: 14px;
-            outline: none;
-        }
-
-        select:focus, input:focus, textarea:focus {
-            border-color: var(--accent-gold);
-        }
-
-        /* Сетка карточек игроков */
-        .players-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-            gap: 20px;
-            padding-bottom: 60px;
-        }
-
-        .player-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: border-color 0.2s, transform 0.2s;
-        }
-
-        .player-card:hover {
-            border-color: #3c465c;
-            transform: translateY(-2px);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            gap: 10px;
-        }
-
-        .player-name {
-            font-size: 18px;
-            font-weight: 700;
-            color: #fff;
-        }
-
-        .player-mode {
-            font-size: 12px;
-            color: var(--accent-gold);
-            margin-top: 2px;
-        }
-
-        /* Бейдж ранга с картинкой медали Dota 2 */
-        .rank-badge {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background-color: rgba(201, 162, 82, 0.12);
-            color: var(--accent-gold);
-            border: 1px solid rgba(201, 162, 82, 0.35);
-            padding: 4px 12px 4px 6px;
-            border-radius: 24px;
-            font-size: 12px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .rank-icon {
-            width: 34px;
-            height: 34px;
-            object-fit: contain;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
-        }
-
-        .tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
-        .tag {
-            background-color: var(--bg-input);
-            color: #cbd2df;
-            padding: 4px 10px;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .card-desc {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 18px;
-            flex-grow: 1;
-        }
-
-        .card-footer {
-            display: flex;
-            gap: 10px;
-            border-top: 1px solid var(--border-color);
-            padding-top: 14px;
-        }
-
-        .btn-copy {
-            flex: 1;
-            background-color: var(--bg-input);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            padding: 9px 12px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .btn-copy:hover {
-            background-color: #29303f;
-        }
-
-        /* ==================== ВКЛАДКА МЕТА ГЕРОЕВ ==================== */
-        .meta-section {
-            display: none;
-            padding-bottom: 60px;
-        }
-
-        .meta-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
-            gap: 22px;
-        }
-
-        @media (max-width: 600px) {
-            .meta-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .meta-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .meta-top {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 18px;
-            background: linear-gradient(90deg, #1d222d 0%, #161a22 100%);
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .hero-portrait {
-            width: 96px;
-            height: 54px;
-            border-radius: 6px;
-            object-fit: cover;
-            border: 1px solid var(--accent-gold);
-        }
-
-        .meta-hero-info {
-            flex: 1;
-        }
-
-        .meta-hero-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .meta-hero-name {
-            font-size: 20px;
-            font-weight: 800;
-            color: #fff;
-        }
-
-        .tier-badge {
-            background-color: var(--accent-red);
-            color: #fff;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 2px 8px;
-            border-radius: 4px;
-        }
-
-        .winrate-badge {
-            color: var(--accent-green);
-            font-weight: 700;
-            font-size: 13px;
-            margin-top: 3px;
-        }
-
-        .meta-body {
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .meta-guide {
-            font-size: 14px;
-            color: #cfd5e0;
-        }
-
-        .build-block-title {
-            font-size: 12px;
-            text-transform: uppercase;
-            color: var(--accent-gold);
-            letter-spacing: 0.6px;
-            margin-bottom: 8px;
-            font-weight: 700;
-        }
-
-        .items-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .item-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-width: 58px;
-text-align: center;
-}
-.item-img {
-width: 48px;
-height: 36px;
-border-radius: 4px;
-border: 1px solid #353d4f;
-object-fit: cover;
-background-color: #0b0d11;
-}
-.item-name {
-font-size: 10px;
-color: var(--text-muted);
-margin-top: 4px;
-line-height: 1.15;
-}
-.arrow-sep {
-color: var(--text-muted);
-font-weight: bold;
-font-size: 14px;
-}
-/* Модальное окно */
-.modal-overlay {
-display: none;
-position: fixed;
-inset: 0;
-background: rgba(0, 0, 0, 0.78);
-justify-content: center;
-align-items: center;
-padding: 20px;
-z-index: 100;
-}
-.modal {
-background-color: var(--bg-card);
-border: 1px solid var(--border-color);
-border-radius: 12px;
-width: 100%;
-max-width: 460px;
-padding: 24px;
-}
-.modal-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 18px;
-}
-.close-btn {
-background: none;
-border: none;
-color: var(--text-muted);
-font-size: 24px;
-cursor: pointer;
-}
-.form-group {
-margin-bottom: 14px;
-}
-.form-group label {
-display: block;
-font-size: 13px;
-color: var(--text-muted);
-margin-bottom: 5px;
-}
-.toast {
-position: fixed;
-bottom: 24px;
-right: 24px;
-background-color: #1f8b4c;
-color: #fff;
-padding: 12px 20px;
-border-radius: 8px;
-font-weight: 600;
-font-size: 14px;
-opacity: 0;
-pointer-events: none;
-transition: opacity 0.3s;
-z-index: 200;
-}
-.toast.show {
-opacity: 1;
-}
-
-
-⚔️ DOTAPARTY
-👥 Поиск тиммейтов
-🔥 Мета героев и сборки
-+ Разместить анкету
-
-Найди адекватную пати в Dota 2
-Выбирай тиммейтов по рангу, роли и цели игры — от спокойного турбо до потного рейтинга.
-Ранг
-Любой ранг
-Рекрут (Herald)
-Страж (Guardian)
-Рыцарь (Crusader)
-Герой (Archon)
-Легенда (Legend)
-Властелин (Ancient)
-Божество (Divine)
-Титан (Immortal)
-
-
-Позиция
-Все позиции
-1 (Керри)
-2 (Мидер)
-3 (Оффлейн)
-4 / 5 (Саппорт)
-
-
-Режим игры
-Все режимы
-Рейтинг (Ranked)
-All Pick / Turbo
-Боевой кубок
-
-Актуальная мета и лучшие сборки Dota 2
-Герои с самым высоким винрейтом в текущем патче, порядок покупки предметов и советы по игре.
-Фильтр по роли героя
-Все роли
-Керри (Pos 1)
-Мидер (Pos 2)
-Оффлейн (Pos 3)
-Саппорт (Pos 4/5)
-
-Новая анкета игрока
-×
-
-
-Никнейм
-Ранг
-Рекрут (Herald)
-Страж (Guardian)
-Рыцарь (Crusader)
-Герой (Archon)
-Легенда (Legend)
-Властелин (Ancient)
-Божество (Divine)
-Титан (Immortal)
-
-
-Основная позиция
-1 (Керри)
-2 (Мидер)
-3 (Оффлейн)
-4 / 5 (Саппорт)
-
-
-Режим
-Рейтинг (Ranked)
-All Pick / Turbo
-Боевой кубок
-
-
-Steam ID (код друга) или Discord
-О себе / Сигнатурные герои
-Опубликовать анкету
-
-
-Скопировано в буфер обмена!
-// Официальные медали рангов Dota 2 (Steam CDN)
-const RANK_ICONS = {
-"Рекрут": "steamstatic.com",
-"Страж": "steamstatic.com",
-"Рыцарь": "steamstatic.com",
-"Герой": "steamstatic.com",
-"Легенда": "steamstatic.com",
-"Властелин": "steamstatic.com",
-"Божество": "steamstatic.com",
-"Титан": "steamstatic.com"
-};
-const defaultPlayers = [
-{
-name: "KuroKy_Fan",
-rank: "Властелин",
-role: "4 / 5 (Саппорт)",
-mode: "Рейтинг (Ranked)",
-contact: "Steam ID: 104829310",
-desc: "Ставлю варды, стакаю лес, не горю с ошибок. Ищу уверенного керри для апа Божества. Связь Discord."
-},
-{
-name: "MidOrFeed_2007",
-rank: "Титан",
-role: "2 (Мидер)",
-mode: "Рейтинг (Ranked)",
-contact: "Discord: midplayer#4412",
-desc: "Сигнатурки: Shadow Fiend, Ember, Puck. Нужен активный саппорт 4 позиции для контроля рун и гангов."
-},
-{
-name: "PudgeEnjoyer",
-rank: "Герой",
-role: "3 (Оффлейн)",
-mode: "All Pick / Turbo",
-contact: "Steam ID: 883920145",
-desc: "Захожу вечером расслабиться в турбо или обычный паб. Главное — хорошее настроение и микрофон."
-},
-{
-name: "MorphlingGod",
-rank: "Легенда",
-role: "1 (Керри)",
-mode: "Боевой кубок",
-contact: "Steam ID: 392019482",
-desc: "Собираем стак на субботний Battle Cup (Tier 5-6). Нужны тройка и пятёрка с пулом метовых героев."
-}
+<meta charset="UTF-8">
+<title>DotaParty</title>
+</head>
+<body style="background:#0e1015;color:#fff;font-family:sans-serif">
+<script>
+const html = `
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DotaParty — Поиск друзей и Мета героев Dota 2</title>
+<style>
+:root{--bg:#0e1015;--card:#161a22;--inp:#1e232e;--red:#e03c28;--gold:#c9a252;--green:#2ecc71;--txt:#f0f2f5;--mut:#8e96a4;--brd:#262c3a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh}
+header{background:#181c26;border-bottom:1px solid var(--brd);padding:16px 0;position:sticky;top:0;z-index:50}
+.container{max-width:1160px;margin:0 auto;padding:0 20px}
+.h-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:24px;font-weight:800}.logo span{color:var(--red)}
+.tabs{display:flex;background:var(--inp);padding:4px;border-radius:8px;border:1px solid var(--brd)}
+.t-btn{background:none;border:none;color:var(--mut);padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer}
+.t-btn.active{background:var(--red);color:#fff}
+.btn{background:var(--red);color:#fff;border:none;padding:10px 18px;border-radius:6px;font-weight:700;cursor:pointer}
+.btn:hover{background:#ff4b36}
+.hero{text-align:center;padding:32px 15px 24px}.hero h1{font-size:30px;margin-bottom:8px}.hero p{color:var(--mut)}
+.filters{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:16px;margin-bottom:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;text-transform:uppercase}
+select,input,textarea{width:100%;background:var(--inp);border:1px solid var(--brd);color:var(--txt);padding:10px;border-radius:6px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;padding-bottom:50px}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.c-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.p-name{font-size:18px;font-weight:700}.p-mode{font-size:12px;color:var(--gold)}
+.r-badge{display:flex;align-items:center;gap:8px;background:rgba(201,162,82,.15);color:var(--gold);border:1px solid rgba(201,162,82,.4);padding:4px 12px 4px 6px;border-radius:20px;font-size:12px;font-weight:700}
+.r-icon{width:32px;height:32px;object-fit:contain}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tag{background:var(--inp);padding:4px 10px;border-radius:5px;font-size:12px;font-weight:600}
+.desc{color:var(--mut);font-size:14px;margin-bottom:16px;flex-grow:1}
+.c-foot{border-top:1px solid var(--brd);padding-top:12px}
+.b-copy{width:100%;background:var(--inp);color:#fff;border:1px solid var(--brd);padding:9px;border-radius:6px;font-weight:600;cursor:pointer}
+.b-copy:hover{background:#29303f}
+.m-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:20px;padding-bottom:50px}
+@media(max-width:560px){.m-grid{grid-template-columns:1fr}}
+.m-card{background:var(--card);border:1px solid var(--brd);border-radius:12px;overflow:hidden}
+.m-top{display:flex;align-items:center;gap:14px;padding:16px;background:#1d222d;border-bottom:1px solid var(--brd)}
+.h-img{width:92px;height:52px;border-radius:6px;object-fit:cover;border:1px solid var(--gold)}
+.tier{background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px}
+.wr{color:var(--green);font-weight:700;font-size:13px;margin-top:4px}
+.m-body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.items{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.i-box{display:flex;flex-direction:column;align-items:center;width:54px;text-align:center}
+.i-img{width:46px;height:34px;border-radius:4px;border:1px solid #353d4f;object-fit:cover}
+.i-name{font-size:10px;color:var(--mut);margin-top:3px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);justify-content:center;align-items:center;padding:20px;z-index:100}
+.modal{background:var(--card);border:1px solid var(--brd);border-radius:12px;width:100%;max-width:440px;padding:22px}
+.fg{margin-bottom:12px}
+.toast{position:fixed;bottom:20px;right:20px;background:#1f8b4c;color:#fff;padding:12px 18px;border-radius:8px;font-weight:600;opacity:0;transition:.3s;z-index:200}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="container h-in">
+<div class="logo">⚔️ DOTA<span>PARTY</span></div>
+<div class="tabs">
+<button class="t-btn active" id="b1" onclick="tab('p')">👥 Поиск тиммейтов</button>
+<button class="t-btn" id="b2" onclick="tab('m')">🔥 Мета героев и сборки</button>
+</div>
+<button class="btn" id="addB" onclick="document.getElementById('mBg').style.display='flex'">+ Разместить анкету</button>
+</div></header>
+<main class="container">
+<div id="secP">
+<div class="hero"><h1>Найди адекватную пати в Dota 2</h1><p>Выбирай тиммейтов по рангу, роли и режиму игры.</p></div>
+<div class="filters">
+<div><label>Ранг</label><select id="fR" onchange="renderP()"><option value="all">Любой ранг</option><option value="Рекрут">Рекрут</option><option value="Страж">Страж</option><option value="Рыцарь">Рыцарь</option><option value="Герой">Герой</option><option value="Легенда">Легенда</option><option value="Властелин">Властелин</option><option value="Божество">Божество</option><option value="Титан">Титан</option></select></div>
+<div><label>Позиция</label><select id="fP" onchange="renderP()"><option value="all">Все позиции</option><option value="1 (Керри)">1 (Керри)</option><option value="2 (Мидер)">2 (Мидер)</option><option value="3 (Оффлейн)">3 (Оффлейн)</option><option value="4 / 5 (Саппорт)">4 / 5 (Саппорт)</option></select></div>
+<div><label>Режим</label><select id="fM" onchange="renderP()"><option value="all">Все режимы</option><option value="Рейтинг">Рейтинг</option><option value="Turbo / All Pick">Turbo / All Pick</option><option value="Боевой кубок">Боевой кубок</option></select></div>
+</div>
+<div class="grid" id="pGrid"></div>
+</div>
+<div id="secM" style="display:none">
+<div class="hero"><h1>Актуальная мета и сборки Dota 2</h1><p>Лучшие герои патча, порядок сборки предметов и советы.</p></div>
+<div class="filters">
+<div><label>Роль героя</label><select id="fMR" onchange="renderM()"><option value="all">Все роли</option><option value="Керри">Керри</option><option value="Мидер">Мидер</option><option value="Оффлейн">Оффлейн</option><option value="Саппорт">Саппорт</option></select></div>
+</div>
+<div class="m-grid" id="mGrid"></div>
+</div>
+</main>
+<div class="modal-bg" id="mBg" onclick="if(event.target===this)this.style.display='none'">
+<div class="modal">
+<div style="display:flex;justify-content:space-between;margin-bottom:15px"><h2>Новая анкета</h2><button onclick="document.getElementById('mBg').style.display='none'" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer">×</button></div>
+<form onsubmit="addP(event)">
+<div class="fg"><label>Никнейм</label><input id="iN" required placeholder="ShadowFiend_99"></div>
+<div class="fg"><label>Ранг</label><select id="iR"><option>Рекрут</option><option>Страж</option><option>Рыцарь</option><option>Герой</option><option selected>Легенда</option><option>Властелин</option><option>Божество</option><option>Титан</option></select></div>
+<div class="fg"><label>Позиция</label><select id="iP"><option>1 (Керри)</option><option>2 (Мидер)</option><option>3 (Оффлейн)</option><option>4 / 5 (Саппорт)</option></select></div>
+<div class="fg"><label>Режим</label><select id="iM"><option>Рейтинг</option><option>Turbo / All Pick</option><option>Боевой кубок</option></select></div>
+<div class="fg"><label>Steam ID или Discord</label><input id="iC" required placeholder="Steam ID: 123456789"></div>
+<div class="fg"><label>О себе</label><textarea id="iD" rows="2" required placeholder="Ищу саппорта, связь Discord"></textarea></div>
+<button class="btn" style="width:100%">Опубликовать</button>
+</form>
+</div>
+</div>
+<div class="toast" id="toast">Скопировано!</div>
+<script>
+const CDN="https://steamstatic.com";
+const RANKS={"Рекрут":CDN+"rank_icons/rank_icon_1.png","Страж":CDN+"rank_icons/rank_icon_2.png","Рыцарь":CDN+"rank_icons/rank_icon_3.png","Герой":CDN+"rank_icons/rank_icon_4.png","Легенда":CDN+"rank_icons/rank_icon_5.png","Властелин":CDN+"rank_icons/rank_icon_6.png","Божество":CDN+"rank_icons/rank_icon_7.png","Титан":CDN+"rank_icons/rank_icon_8.png"};
+let list=JSON.parse(localStorage.getItem('dp_v3'))||[
+{n:"KuroKy_Fan",r:"Властелин",p:"4 / 5 (Саппорт)",m:"Рейтинг",c:"Steam ID: 104829310",d:"Ставлю варды, стакаю лес, без токсичности. Ищу керри для апа Божества."},
+{n:"MidOrFeed_2007",r:"Титан",p:"2 (Мидер)",m:"Рейтинг",c:"Discord: midplayer#4412",d:"Сигнатурки: Shadow Fiend, Storm Spirit, Puck. Нужен активный саппорт 4 позиции."},
+{n:"PudgeEnjoyer",r:"Герой",p:"3 (Оффлейн)",m:"Turbo / All Pick",c:"Steam ID: 883920145",d:"Захожу вечером расслабиться в турбо или паб. Главное — микрофон и хорошее настроение."},
+{n:"MorphlingGod",r:"Легенда",p:"1 (Керри)",m:"Боевой кубок",c:"Steam ID: 392019482",d:"Собираем стак на субботний Battle Cup. Нужны тройка и пятёрка."}
 ];
-// База данных метовых героев и сборок (с официальными иконками героев и предметов Dota 2)
-const META_HEROES = [
-{
-name: "Shadow Fiend",
-role: "Керри (Pos 1)",
-tier: "S+ TIER",
-winrate: "54.8%",
-img: "steamstatic.com",
-guide: "Доминирует на линии за счёт койлов и Presence of the Dark Lord. Быстро фармит лес после покупки Mask of Madness и Dragon Lance, сносит вышки за секунды.",
-items: [
-{ name: "Power Treads", img: "steamstatic.com" },
-{ name: "Dragon Lance", img: "steamstatic.com" },
-{ name: "Black King Bar", img: "steamstatic.com" },
-{ name: "Daedalus", img: "steamstatic.com" },
-{ name: "Satanic", img: "steamstatic.com" },
-{ name: "Swift Blink", img: "steamstatic.com" }
-]
-},
-{
-name: "Storm Spirit",
-role: "Мидер (Pos 2)",
-tier: "S TIER",
-winrate: "53.6%",
-img: "steamstatic.com",
-guide: "Набирает темп с 6-го уровня. С покупкой Witch Blade и Orchid легко находит одиночные цели по всей карте и ломает темп вражескому керри.",
-items: [
-{ name: "Power Treads", img: "steamstatic.com" },
-{ name: "Witch Blade", img: "steamstatic.com" },
-{ name: "Kaya & Sange", img: "steamstatic.com" },
-{ name: "Black King Bar", img: "steamstatic.com" },
-{ name: "Parasma", img: "steamstatic.com" },
-{ name: "Scythe of Vyse", img: "steamstatic.com" }
-]
-},
-{
-name: "Axe",
-role: "Оффлейн (Pos 3)",
-tier: "S+ TIER",
-winrate: "55.1%",
-img: "steamstatic.com",
-guide: "Один из самых надёжных инициаторов патча. Ранний Blink Dagger + Blade Mail гарантируют убийство любого тонкого кора за один Berserker's Call.",
-items: [
-{ name: "Phase Boots", img: "steamstatic.com" },
-{ name: "Blink Dagger", img: "steamstatic.com" },
-{ name: "Blade Mail", img: "steamstatic.com" },
-{ name: "Black King Bar", img: "steamstatic.com" },
-{ name: "Aghanim's Scepter", img: "steamstatic.com" },
-{ name: "Overwhelming Blink", img: "steamstatic.com" }
-]
-},
-{
-name: "Crystal Maiden",
-role: "Саппорт (Pos 4/5)",
-tier: "S TIER",
-winrate: "53.9%",
-img: "steamstatic.com",
-guide: "Обеспечивает команду маной и сильным контролем на линии. Главная задача в драке — выжить на позиционке с Glimmer Cape и вовремя дать Freezing Field.",
-items: [
-{ name: "Tranquil Boots", img: "steamstatic.com" },
-{ name: "Magic Wand", img: "steamstatic.com" },
-{ name: "Glimmer Cape", img: "steamstatic.com" },
-{ name: "Force Staff", img: "steamstatic.com" },
-{ name: "Blink Dagger", img: "steamstatic.com" },
-{ name: "Black King Bar", img: "steamstatic.com" }
-]
-},
-{
-name: "Luna",
-role: "Керри (Pos 1)",
-tier: "S TIER",
-winrate: "54.2%",
-img: "steamstatic.com",
-guide: "Пылесосит всю карту благодаря отскокам (Moon Glaives). Выходит в быстрые Manta Style и Butterfly, после чего заходит на хайграунд под Eclipse.",
-items: [
-{ name: "Power Treads", img: "steamstatic.com" },
-{ name: "Mask of Madness", img: "steamstatic.com" },
-{ name: "Manta Style", img: "steamstatic.com" },
-{ name: "Black King Bar", img: "steamstatic.com" },
-{ name: "Butterfly", img: "steamstatic.com" },
-{ name: "Satanic", img: "steamstatic.com" }
-]
-},
-{
-name: "Sand King",
-role: "Оффлейн (Pos 3)",
-tier: "S+ TIER",
-winrate: "55.4%",
-img: "steamstatic.com",
-guide: "Огромный урон по области в тимфайтах. С Blink Dagger и Aghanim's Scepter вносит хаос в центре драки и не выпускает врагов из песков.",
-items: [
-{ name: "Arcane Boots", img: "steamstatic.com" },
-{ name: "Blink Dagger", img: "steamstatic.com" },
-{ name: "Eul's Scepter", img: "steamstatic.com" },
-{ name: "Aghanim's Scepter", img: "steamstatic.com" },
-{ name: "Shiva's Guard", img: "steamstatic.com" },
-{ name: "Black King Bar", img: "steamstatic.com" }
-]
-}
+const META=[
+{n:"Shadow Fiend",r:"Керри",t:"S+ TIER",w:"54.8%",img:CDN+"heroes/nevermore.png",g:"Доминирует на линии за счёт койлов. Быстро фармит лес после покупки Dragon Lance и сносит вышки.",it:[["Power Treads","power_treads"],["Dragon Lance","dragon_lance"],["BKB","black_king_bar"],["Daedalus","greater_crit"],["Satanic","satanic"],["Swift Blink","swift_blink"]]},
+{n:"Storm Spirit",r:"Мидер",t:"S TIER",w:"53.6%",img:CDN+"heroes/storm_spirit.png",g:"Набирает темп с 6 уровня. С Witch Blade и Kaya & Sange легко ловит одиночные цели по всей карте.",it:[["Power Treads","power_treads"],["Witch Blade","witch_blade"],["Kaya & Sange","kaya_and_sange"],["BKB","black_king_bar"],["Parasma","devastator"],["Hex","sheepstick"]]},
+{n:"Axe",r:"Оффлейн",t:"S+ TIER",w:"55.1%",img:CDN+"heroes/axe.png",g:"Надёжный инициатор. Ранний Blink Dagger + Blade Mail гарантируют убийство любого кора за один агр.",it:[["Phase Boots","phase_boots"],["Blink Dagger","blink"],["Blade Mail","blade_mail"],["BKB","black_king_bar"],["Aghanim","ultimate_scepter"],["Overwhelming","overwhelming_blink"]]},
+{n:"Crystal Maiden",r:"Саппорт",t:"S TIER",w:"53.9%",img:CDN+"heroes/crystal_maiden.png",g:"Даёт команде реген маны и контроль. В драке держит позиционку с Glimmer Cape и ультует в нужный момент.",it:[["Tranquil Boots","tranquil_boots"],["Magic Wand","magic_wand"],["Glimmer Cape","glimmer_cape"],["Force Staff","force_staff"],["Blink Dagger","blink"],["BKB","black_king_bar"]]},
+{n:"Luna",r:"Керри",t:"S TIER",w:"54.2%",img:CDN+"heroes/luna.png",g:"Быстро пылесосит карту за счёт глейвов. Выходит в Manta Style и Butterfly, заходит на хайграунд под ультой.",it:[["Power Treads","power_treads"],["MoM","mask_of_madness"],["Manta Style","manta"],["BKB","black_king_bar"],["Butterfly","butterfly"],["Satanic","satanic"]]}
 ];
-let players = JSON.parse(localStorage.getItem('dotaPartyPlayersV2')) || defaultPlayers;
-// Переключение вкладок
-function switchTab(tab) {
-const playersSec = document.getElementById('playersSection');
-const metaSec = document.getElementById('metaSection');
-const btnPlayers = document.getElementById('tabPlayersBtn');
-const btnMeta = document.getElementById('tabMetaBtn');
-const addBtn = document.getElementById('addAnketaBtn');
-if (tab === 'players') {
-playersSec.style.display = 'block';
-metaSec.style.display = 'none';
-btnPlayers.classList.add('active');
-btnMeta.classList.remove('active');
-addBtn.style.display = 'inline-block';
-} else {
-playersSec.style.display = 'none';
-metaSec.style.display = 'block';
-btnPlayers.classList.remove('active');
-btnMeta.classList.add('active');
-addBtn.style.display = 'none';
-renderMeta();
+function tab(x){
+document.getElementById('secP').style.display=x==='p'?'block':'none';
+document.getElementById('secM').style.display=x==='m'?'block':'none';
+document.getElementById('b1').className='t-btn'+(x==='p'?' active':'');
+document.getElementById('b2').className='t-btn'+(x==='m'?' active':'');
+document.getElementById('addB').style.display=x==='p'?'inline-block':'none';
+if(x==='m')renderM();
 }
-}
-// Отрисовка карточек игроков с иконками рангов
-function renderPlayers() {
-const grid = document.getElementById('playersGrid');
-const rankFilter = document.getElementById('filterRank').value;
-const roleFilter = document.getElementById('filterRole').value;
-const modeFilter = document.getElementById('filterMode').value;
-grid.innerHTML = '';
-const filtered = players.filter(p => {
-return (rankFilter === 'all' || p.rank === rankFilter) &&
-(roleFilter === 'all' || p.role === roleFilter) &&
-(modeFilter === 'all' || p.mode === modeFilter);
+function renderP(){
+const g=document.getElementById('pGrid'),r=document.getElementById('fR').value,p=document.getElementById('fP').value,m=document.getElementById('fM').value;
+g.innerHTML='';
+list.filter(x=>(r==='all'||x.r===r)&&(p==='all'||x.p===p)&&(m==='all'||x.m===m)).forEach(x=>{
+g.innerHTML+=''+x.n+''+x.m+''+x.r+'Роль: '+x.p+'🎙️ Микрофон'+x.d+'📋 '+x.c+'';
 });
-if (filtered.length === 0) {
-grid.innerHTML = 'По выбранным фильтрам анкет пока нет. Станьте первым!';
-return;
 }
-filtered.forEach(player => {
-const rankImgUrl = RANK_ICONS[player.rank] || RANK_ICONS["Легенда"];
-const card = document.createElement('div');
-card.className = 'player-card';
-card.innerHTML = `
+function renderM(){
+const g=document.getElementById('mGrid'),r=document.getElementById('fMR').value;
+g.innerHTML='';
+META.filter(x=>r==='all'||x.r===r).forEach(h=>{
+const its=h.it.map((i,idx)=>''+i[0]+''+(idx<h.it.length-1?'›':'')).join('');
+g.innerHTML+=''+h.n+''+h.t+''+h.r+'📈 Винрейт: '+h.w+''+h.g+'⚔️ СБОРКА ПРЕДМЕТОВ'+its+'';
+});
+}
+function addP(e){
+e.preventDefault();
+list.unshift({n:document.getElementById('iN').value,r:document.getElementById('iR').value,p:document.getElementById('iP').value,m:document.getElementById('iM').value,c:document.getElementById('iC').value,d:document.getElementById('iD').value});
+localStorage.setItem('dp_v3',JSON.stringify(list));
+document.getElementById('mBg').style.display='none';e.target.reset();renderP();toast('Анкета добавлена!');
+}
+function cp(t){navigator.clipboard.writeText(t);toast('Скопировано: '+t);}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+renderP();
 
-
-
-${escapeHtml(player.name)}
-${escapeHtml(player.mode)}
-
-
-
-${escapeHtml(player.rank)}
-
-
-
-Роль: ${escapeHtml(player.role)}
-🎙️ Микрофон
-${escapeHtml(player.desc)}
-📋 ${escapeHtml(player.contact)}
 
 
 `;
-grid.appendChild(card);
-});
-}
-// Отрисовка вкладки Мета героев и сборок
-function renderMeta() {
-const grid = document.getElementById('metaGrid');
-const roleFilter = document.getElementById('filterMetaRole').value;
-grid.innerHTML = '';
-const filtered = META_HEROES.filter(h => roleFilter === 'all' || h.role === roleFilter);
-filtered.forEach(hero => {
-const itemsHtml = hero.items.map((item, idx) => <div class="item-box"> <img src="${item.img}" alt="${item.name}" class="item-img"> <span class="item-name">${item.name}</span> </div> ${idx < hero.items.length - 1 ? '<span class="arrow-sep">›</span>' : ''}).join('');
-const card = document.createElement('div');
-card.className = 'meta-card';
-card.innerHTML = `
-
-
-
-
-${hero.name}
-${hero.tier}
-${hero.role}
-
-📈 Винрейт: ${hero.winrate}
-
-
-${hero.guide}
-⚔️ Оптимальная сборка предметов
-${itemsHtml}
-
-
-`;
-grid.appendChild(card);
-});
-}
-function addPlayer(event) {
-event.preventDefault();
-const newPlayer = {
-name: document.getElementById('inputName').value.trim(),
-rank: document.getElementById('inputRank').value,
-role: document.getElementById('inputRole').value,
-mode: document.getElementById('inputMode').value,
-contact: document.getElementById('inputContact').value.trim(),
-desc: document.getElementById('inputDesc').value.trim()
-};
-players.unshift(newPlayer);
-localStorage.setItem('dotaPartyPlayersV2', JSON.stringify(players));
-document.getElementById('addPlayerForm').reset();
-closeModal();
-renderPlayers();
-showToast('Анкета успешно опубликована!');
-}
-function copyContact(text) {
-navigator.clipboard.writeText(text).then(() => {
-showToast('Контакт скопирован: ' + text);
-});
-}
-function showToast(msg) {
-const toast = document.getElementById('toast');
-toast.textContent = msg;
-toast.classList.add('show');
-setTimeout(() => toast.classList.remove('show'), 2500);
-}
-function openModal() {
-document.getElementById('modalOverlay').style.display = 'flex';
-}
-function closeModal() {
-document.getElementById('modalOverlay').style.display = 'none';
-}
-function escapeHtml(str) {
-const div = document.createElement('div');
-div.textContent = str;
-return div.innerHTML;
-}
-window.onclick = function(e) {
-if (e.target === document.getElementById('modalOverlay')) {
-closeModal();
-}
-};
-renderPlayers();
+document.open();
+document.write(html);
+document.close();
+</html>
+    
