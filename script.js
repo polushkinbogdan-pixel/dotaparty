@@ -1,0 +1,339 @@
+const CDN = "https://steamstatic.com";
+
+const RANK_ICONS = {
+    "Рекрут": CDN + "rank_icons/rank_icon_1.png",
+    "Страж": CDN + "rank_icons/rank_icon_2.png",
+    "Рыцарь": CDN + "rank_icons/rank_icon_3.png",
+    "Герой": CDN + "rank_icons/rank_icon_4.png",
+    "Легенда": CDN + "rank_icons/rank_icon_5.png",
+    "Властелин": CDN + "rank_icons/rank_icon_6.png",
+    "Божество": CDN + "rank_icons/rank_icon_7.png",
+    "Титан": CDN + "rank_icons/rank_icon_8.png"
+};
+
+const defaultPlayers = [
+    {
+        name: "KuroKy_Fan",
+        rank: "Властелин",
+        role: "4 / 5 (Саппорт)",
+        mode: "Рейтинг",
+        contact: "Steam ID: 104829310",
+        desc: "Ставлю варды, стакаю лес, не горю с ошибок. Ищу уверенного керри для апа Божества. Связь Discord."
+    },
+    {
+        name: "MidOrFeed_2007",
+        rank: "Титан",
+        role: "2 (Мидер)",
+        mode: "Рейтинг",
+        contact: "Discord: midplayer#4412",
+        desc: "Сигнатурки: Shadow Fiend, Storm Spirit, Puck. Нужен активный саппорт 4 позиции для контроля рун и гангов."
+    },
+    {
+        name: "PudgeEnjoyer",
+        rank: "Герой",
+        role: "3 (Оффлейн)",
+        mode: "Turbo / All Pick",
+        contact: "Steam ID: 883920145",
+        desc: "Захожу вечером расслабиться в турбо или обычный паб под пиццу. Главное — хорошее настроение и микрофон."
+    },
+    {
+        name: "MorphlingGod",
+        rank: "Легенда",
+        role: "1 (Керри)",
+        mode: "Боевой кубок",
+        contact: "Steam ID: 392019482",
+        desc: "Собираем стак на субботний Battle Cup (Tier 5-6). Нужны тройка и пятёрка с пулом метовых героев."
+    }
+];
+
+const META_HEROES = [
+    {
+        name: "Shadow Fiend",
+        role: "Керри",
+        tier: "S+ TIER",
+        winrate: "54.8%",
+        img: CDN + "heroes/nevermore.png",
+        guide: "Доминирует на линии за счёт койлов и ауры. Быстро фармит лес после покупки Dragon Lance, сносит вышки за секунды.",
+        items: [
+            { name: "Power Treads", img: CDN + "items/power_treads.png" },
+            { name: "Dragon Lance", img: CDN + "items/dragon_lance.png" },
+            { name: "BKB", img: CDN + "items/black_king_bar.png" },
+            { name: "Daedalus", img: CDN + "items/greater_crit.png" },
+            { name: "Satanic", img: CDN + "items/satanic.png" },
+            { name: "Swift Blink", img: CDN + "items/swift_blink.png" }
+        ]
+    },
+    {
+        name: "Storm Spirit",
+        role: "Мидер",
+        tier: "S TIER",
+        winrate: "53.6%",
+        img: CDN + "heroes/storm_spirit.png",
+        guide: "Набирает темп с 6-го уровня. С покупкой Witch Blade и Kaya & Sange легко находит одиночные цели по всей карте.",
+        items: [
+            { name: "Power Treads", img: CDN + "items/power_treads.png" },
+            { name: "Witch Blade", img: CDN + "items/witch_blade.png" },
+            { name: "Kaya & Sange", img: CDN + "items/kaya_and_sange.png" },
+            { name: "BKB", img: CDN + "items/black_king_bar.png" },
+            { name: "Parasma", img: CDN + "items/devastator.png" },
+            { name: "Hex", img: CDN + "items/sheepstick.png" }
+        ]
+    },
+    {
+        name: "Axe",
+        role: "Оффлейн",
+        tier: "S+ TIER",
+        winrate: "55.1%",
+        img: CDN + "heroes/axe.png",
+        guide: "Надёжный инициатор патча. Ранний Blink Dagger + Blade Mail гарантируют убийство любого кора за один агр.",
+        items: [
+            { name: "Phase Boots", img: CDN + "items/phase_boots.png" },
+            { name: "Blink Dagger", img: CDN + "items/blink.png" },
+            { name: "Blade Mail", img: CDN + "items/blade_mail.png" },
+            { name: "BKB", img: CDN + "items/black_king_bar.png" },
+            { name: "Aghanim", img: CDN + "items/ultimate_scepter.png" },
+            { name: "Overwhelming", img: CDN + "items/overwhelming_blink.png" }
+        ]
+    },
+    {
+        name: "Crystal Maiden",
+        role: "Саппорт",
+        tier: "S TIER",
+        winrate: "53.9%",
+        img: CDN + "heroes/crystal_maiden.png",
+        guide: "Обеспечивает команду маной и сильным контролем. В драке держит позиционку с Glimmer Cape и вовремя даёт ультимейт.",
+        items: [
+            { name: "Tranquil Boots", img: CDN + "items/tranquil_boots.png" },
+            { name: "Magic Wand", img: CDN + "items/magic_wand.png" },
+            { name: "Glimmer Cape", img: CDN + "items/glimmer_cape.png" },
+            { name: "Force Staff", img: CDN + "items/force_staff.png" },
+            { name: "Blink Dagger", img: CDN + "items/blink.png" },
+            { name: "BKB", img: CDN + "items/black_king_bar.png" }
+        ]
+    },
+    {
+        name: "Luna",
+        role: "Керри",
+        tier: "S TIER",
+        winrate: "54.2%",
+        img: CDN + "heroes/luna.png",
+        guide: "Пылесосит всю карту благодаря отскокам. Выходит в быстрые Manta Style и Butterfly, заходит на хайграунд под Eclipse.",
+        items: [
+            { name: "Power Treads", img: CDN + "items/power_treads.png" },
+            { name: "MoM", img: CDN + "items/mask_of_madness.png" },
+            { name: "Manta Style", img: CDN + "items/manta.png" },
+            { name: "BKB", img: CDN + "items/black_king_bar.png" },
+            { name: "Butterfly", img: CDN + "items/butterfly.png" },
+            { name: "Satanic", img: CDN + "items/satanic.png" }
+        ]
+    }
+];
+
+let players = JSON.parse(localStorage.getItem('dotaPartyPlayersV4')) || defaultPlayers;
+
+function switchTab(tab) {
+    const playersSec = document.getElementById('playersSection');
+    const metaSec = document.getElementById('metaSection');
+    const btnPlayers = document.getElementById('tabPlayersBtn');
+    const btnMeta = document.getElementById('tabMetaBtn');
+    const addBtn = document.getElementById('addAnketaBtn');
+
+    if (tab === 'players') {
+        playersSec.style.display = 'block';
+        metaSec.style.display = 'none';
+        btnPlayers.classList.add('active');
+        btnMeta.classList.remove('active');
+        addBtn.style.display = 'inline-block';
+    } else {
+        playersSec.style.display = 'none';
+        metaSec.style.display = 'block';
+        btnPlayers.classList.remove('active');
+        btnMeta.classList.add('active');
+        addBtn.style.display = 'none';
+        renderMeta();
+    }
+}
+
+function renderPlayers() {
+    const grid = document.getElementById('playersGrid');
+    const rankFilter = document.getElementById('filterRank').value;
+    const roleFilter = document.getElementById('filterRole').value;
+    const modeFilter = document.getElementById('filterMode').value;
+
+    grid.innerHTML = '';
+
+    const filtered = players.filter(p => {
+        return (rankFilter === 'all' || p.rank === rankFilter) &&
+               (roleFilter === 'all' || p.role === roleFilter) &&
+               (modeFilter === 'all' || p.mode === modeFilter);
+    });
+
+    if (filtered.length === 0) {
+        grid.innerHTML = '<p style="color: #8e96a4; grid-column: 1/-1; text-align: center; padding: 40px;">По выбранным фильтрам анкет пока нет.</p>';
+        return;
+    }
+
+    filtered.forEach(player => {
+        const rankImg = RANK_ICONS[player.rank] || RANK_ICONS["Легенда"];
+        const card = document.createElement('div');
+        card.className = 'player-card';
+
+        const header = document.createElement('div');
+        header.className = 'card-header';
+
+        const info = document.createElement('div');
+        const nameEl = document.createElement('div');
+        nameEl.className = 'player-name';
+        nameEl.textContent = player.name;
+        const modeEl = document.createElement('div');
+        modeEl.className = 'player-mode';
+        modeEl.textContent = player.mode;
+        info.append(nameEl, modeEl);
+
+        const badge = document.createElement('div');
+        badge.className = 'rank-badge';
+        const img = document.createElement('img');
+        img.src = rankImg;
+        img.className = 'rank-icon';
+        img.onerror = () => { img.style.display = 'none'; };
+        const span = document.createElement('span');
+        span.textContent = player.rank;
+        badge.append(img, span);
+
+        header.append(info, badge);
+
+        const tags = document.createElement('div');
+        tags.className = 'tags';
+        const t1 = document.createElement('span');
+        t1.className = 'tag';
+        t1.textContent = 'Роль: ' + player.role;
+        const t2 = document.createElement('span');
+        t2.className = 'tag';
+        t2.textContent = '🎙️ Микрофон';
+        tags.append(t1, t2);
+
+        const desc = document.createElement('p');
+        desc.className = 'card-desc';
+        desc.textContent = player.desc;
+
+        const footer = document.createElement('div');
+        footer.className = 'card-footer';
+        const btn = document.createElement('button');
+        btn.className = 'btn-copy';
+        btn.textContent = '📋 ' + player.contact;
+        btn.onclick = () => copyContact(player.contact);
+        footer.appendChild(btn);
+
+        const topWrap = document.createElement('div');
+        topWrap.append(header, tags, desc);
+
+        card.append(topWrap, footer);
+        grid.appendChild(card);
+    });
+}
+
+function renderMeta() {
+    const grid = document.getElementById('metaGrid');
+    const roleFilter = document.getElementById('filterMetaRole').value;
+    grid.innerHTML = '';
+
+    META_HEROES.filter(h => roleFilter === 'all' || h.role === roleFilter).forEach(hero => {
+        const card = document.createElement('div');
+        card.className = 'meta-card';
+
+        const top = document.createElement('div');
+        top.className = 'meta-top';
+
+        const portrait = document.createElement('img');
+        portrait.src = hero.img;
+        portrait.className = 'hero-portrait';
+
+        const info = document.createElement('div');
+        info.className = 'meta-hero-info';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'meta-hero-title';
+
+const hName = document.createElement('span');
+hName.className = 'meta-hero-name';
+hName.textContent = hero.name;
+const tier = document.createElement('span');
+tier.className = 'tier-badge';
+tier.textContent = hero.tier;
+const roleTag = document.createElement('span');
+roleTag.className = 'tag';
+roleTag.textContent = hero.role;
+titleRow.append(hName, tier, roleTag);
+const wr = document.createElement('div');
+wr.className = 'winrate-badge';
+wr.textContent = '📈 Винрейт: ' + hero.winrate;
+info.append(titleRow, wr);
+top.append(portrait, info);
+const body = document.createElement('div');
+body.className = 'meta-body';
+const guide = document.createElement('p');
+guide.className = 'meta-guide';
+guide.textContent = hero.guide;
+const buildTitle = document.createElement('div');
+buildTitle.className = 'build-block-title';
+buildTitle.textContent = '⚔️ Оптимальная сборка предметов';
+const itemsRow = document.createElement('div');
+itemsRow.className = 'items-row';
+hero.items.forEach((it, idx) => {
+const box = document.createElement('div');
+box.className = 'item-box';
+const iImg = document.createElement('img');
+iImg.src = it.img;
+iImg.className = 'item-img';
+const iName = document.createElement('span');
+iName.className = 'item-name';
+iName.textContent = it.name;
+box.append(iImg, iName);
+itemsRow.appendChild(box);
+if (idx < hero.items.length - 1) {
+const arrow = document.createElement('span');
+arrow.className = 'arrow-sep';
+arrow.textContent = '›';
+itemsRow.appendChild(arrow);
+}
+});
+body.append(guide, buildTitle, itemsRow);
+card.append(top, body);
+grid.appendChild(card);
+});
+}
+function addPlayer(event) {
+event.preventDefault();
+const newPlayer = {
+name: document.getElementById('inputName').value.trim(),
+rank: document.getElementById('inputRank').value,
+role: document.getElementById('inputRole').value,
+mode: document.getElementById('inputMode').value,
+contact: document.getElementById('inputContact').value.trim(),
+desc: document.getElementById('inputDesc').value.trim()
+};
+players.unshift(newPlayer);
+localStorage.setItem('dotaPartyPlayersV4', JSON.stringify(players));
+document.getElementById('addPlayerForm').reset();
+closeModal();
+renderPlayers();
+showToast('Анкета успешно опубликована!');
+}
+function copyContact(text) {
+navigator.clipboard.writeText(text).then(() => {
+showToast('Контакт скопирован: ' + text);
+});
+}
+function showToast(msg) {
+const toast = document.getElementById('toast');
+toast.textContent = msg;
+toast.classList.add('show');
+setTimeout(() => toast.classList.remove('show'), 2500);
+}
+function openModal() {
+document.getElementById('modalOverlay').style.display = 'flex';
+}
+function closeModal() {
+document.getElementById('modalOverlay').style.display = 'none';
+}
+renderPlayers();
