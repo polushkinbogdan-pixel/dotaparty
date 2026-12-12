@@ -1,7 +1,7 @@
 sb_publishable_FbyMn9oM4faQ10MREoT_xQ_LumfPSLl
 // Если пока не создали базу, оставьте как есть — кнопки всё равно будут работать
-const SUPABASE_URL = "ВАШ_PROJECT_URL";
-const SUPABASE_KEY = "ВАШ_ANON_PUBLIC_KEY";
+const SUPABASE_URL = "https://kzzpgmyvhgndexdmadlx.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_FbyMn9oM4faQ10MREoT_xQ_LumfPSLl";
 const ADMIN_PASS = "dota2026"; // Ваш секретный пароль админа
 
 const OPENDOTA = "https://opendota.com";
