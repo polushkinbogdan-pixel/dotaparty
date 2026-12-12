@@ -1,6 +1,6 @@
 // НАСТРОЙКИ SUPABASE (Вставьте ваши URL и Key из Project Settings -> API)
-const SUPABASE_URL = "ВАШ_PROJECT_URL";
-const SUPABASE_KEY = "ВАШ_ANON_PUBLIC_KEY";
+const SUPABASE_URL = "https://kzzpgmyvhgndexdmadlx.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_FbyMn9oM4faQ10MREoT_xQ_LumfPSLl";
 const ADMIN_PASS = "dota2026";
 
 const OPENDOTA = "https://opendota.com";
