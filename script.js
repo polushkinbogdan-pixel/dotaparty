@@ -1,39 +1,9 @@
-const ADMIN_PASS = "polushkinn"; // <-- ВАШ СЕКРЕТНЫЙ ПАРОЛЬ АДМИНА
+const OPENDOTA = "https://steamstatic.com";
+const ADMIN_PASS = "dota2026"; // ВАШ ПАРОЛЬ АДМИНА
+
 let isAdmin = sessionStorage.getItem('dp_admin') === 'true';
 
-function toggleAdmin() {
-    if (isAdmin) {
-        isAdmin = false;
-        sessionStorage.removeItem('dp_admin');
-        document.getElementById('adminBtn').textContent = '🔒';
-        showToast('Вы вышли из режима администратора');
-        renderPlayers();
-        return;
-    }
-    const pass = prompt("Введите пароль администратора:");
-    if (pass === ADMIN_PASS) {
-        isAdmin = true;
-        sessionStorage.setItem('dp_admin', 'true');
-        document.getElementById('adminBtn').textContent = '🔓 Админ';
-        showToast('Режим администратора включён!');
-        renderPlayers();
-    } else if (pass !== null) {
-        alert("Неверный пароль!");
-    }
-}
-
-function deletePlayer(index) {
-    if (!isAdmin) return;
-    if (confirm("Удалить эту анкету?")) {
-        players.splice(index, 1);
-        localStorage.setItem('dotaPartyPlayersV5', JSON.stringify(players));
-        renderPlayers();
-        showToast('Анкета удалена');
-    }
-}
-const OPENDOTA = "https://opendota.com";
-
-// Встроенные векторные медали рангов (работают всегда без интернета и блокировок)
+// Встроенные медали рангов
 function makeRankSvg(stars, color1, color2, label) {
     const svg = `<svg xmlns="http://w3.org" viewBox="0 0 64 64">
         <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color1}"/><stop offset="100%" stop-color="${color2}"/></linearGradient></defs>
@@ -176,6 +146,78 @@ const META_HEROES = [
 
 let players = JSON.parse(localStorage.getItem('dotaPartyPlayersV5')) || defaultPlayers;
 
+// Создаем модальное окно входа для админа автоматически (чтобы не зависеть от prompt)
+function initAdminUI() {
+    const adminBtn = document.getElementById('adminBtn');
+    if (adminBtn) {
+        adminBtn.textContent = isAdmin ? '🔓 Админ' : '🔒';
+        adminBtn.onclick = toggleAdmin;
+    }
+
+    if (!document.getElementById('adminModal')) {
+        const modalHtml = `
+        <div class="modal-overlay" id="adminModal" onclick="if(event.target===this)this.style.display='none'">
+            <div class="modal" style="max-width: 340px;">
+                <div class="modal-header">
+                    <h2>Вход администратора</h2>
+                    <button class="close-btn" onclick="document.getElementById('adminModal').style.display='none'">&times;</button>
+                </div>
+                <form onsubmit="submitAdminPass(event)">
+                    <div class="form-group">
+                        <label>Секретный пароль</label>
+                        <input type="password" id="adminPassInput" required placeholder="Введите пароль...">
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%;">Войти</button>
+                </form>
+            </div>
+        </div>`;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+    }
+}
+
+function toggleAdmin() {
+    if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem('dp_admin');
+        const btn = document.getElementById('adminBtn');
+        if (btn) btn.textContent = '🔒';
+        showToast('Вы вышли из режима администратора');
+        renderPlayers();
+    } else {
+        const modal = document.getElementById('adminModal');
+        if (modal) {
+            modal.style.display = 'flex';
+            setTimeout(() => document.getElementById('adminPassInput').focus(), 50);
+        }
+    }
+}
+
+function submitAdminPass(e) {
+    e.preventDefault();
+    const input = document.getElementById('adminPassInput');
+    if (input.value === ADMIN_PASS) {
+        isAdmin = true;
+        sessionStorage.setItem('dp_admin', 'true');
+        const btn = document.getElementById('adminBtn');
+        if (btn) btn.textContent = '🔓 Админ';
+        document.getElementById('adminModal').style.display = 'none';
+        input.value = '';
+        showToast('Режим администратора включён!');
+        renderPlayers();
+    } else {
+        showToast('❌ Неверный пароль!');
+        input.value = '';
+    }
+}
+
+function deletePlayer(index) {
+    if (!isAdmin) return;
+    players.splice(index, 1);
+    localStorage.setItem('dotaPartyPlayersV5', JSON.stringify(players));
+    renderPlayers();
+    showToast('Анкета удалена');
+}
+
 function switchTab(tab) {
     const playersSec = document.getElementById('playersSection');
     const metaSec = document.getElementById('metaSection');
@@ -219,95 +261,77 @@ function renderPlayers() {
     }
 
     filtered.forEach(player => {
-        const rankImg = RANK_ICONS[player.rank] || RANK_ICONS["Легенда"];
-        const card = document.createElement('div');
-        card.className = 'player-card';
-
-        const header = document.createElement('div');
-        header.className = 'card-header';
-
-        const info = document.createElement('div');
-        const nameEl = document.createElement('div');
-        nameEl.className = 'player-name';
-        nameEl.textContent = player.name;
-        const modeEl = document.createElement('div');
-        modeEl.className = 'player-mode';
-        modeEl.textContent = player.mode;
-        info.append(nameEl, modeEl);
-
-        const badge = document.createElement('div');
-        badge.className = 'rank-badge';
-        const img = document.createElement('img');
-        img.src = rankImg;
-        img.className = 'rank-icon';
-        const span = document.createElement('span');
-        span.textContent = player.rank;
-        badge.append(img, span);
-
-        header.append(info, badge);
-
-        const tags = document.createElement('div');
-        tags.className = 'tags';
-        const t1 = document.createElement('span');
-        t1.className = 'tag';
-        t1.textContent = 'Роль: ' + player.role;
-        const t2 = document.createElement('span');
-        t2.className = 'tag';
-        t2.textContent = '🎙️ Микрофон';
-        tags.append(t1, t2);
-
-        const desc = document.createElement('p');
-        desc.className = 'card-desc';
-        desc.textContent = player.desc;
-
-                const footer = document.createElement('div');
-        footer.className = 'card-footer';
-
-        const btn = document.createElement('button');
-        btn.className = 'btn-copy';
-        btn.textContent = '📋 ' + player.contact;
-        btn.onclick = () => copyContact(player.contact);
-        footer.appendChild(btn);
-
-        if (isAdmin) {
-            const delBtn = document.createElement('button');
-            delBtn.textContent = '🗑️';
-            delBtn.title = 'Удалить анкету';
-            delBtn.style.cssText = 'background: #e03c28; color: #fff; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;';
-            const realIndex = players.indexOf(player);
-            delBtn.onclick = () => deletePlayer(realIndex);
-            footer.appendChild(delBtn);
-        }
-
-
-        const topWrap = document.createElement('div');
-        topWrap.append(header, tags, desc);
-
-        card.append(topWrap, footer);
-        grid.appendChild(card);
-    });
+const rankImg = RANK_ICONS[player.rank] || RANK_ICONS["Легенда"];
+const card = document.createElement('div');
+card.className = 'player-card';
+const header = document.createElement('div');
+header.className = 'card-header';
+const info = document.createElement('div');
+const nameEl = document.createElement('div');
+nameEl.className = 'player-name';
+nameEl.textContent = player.name;
+const modeEl = document.createElement('div');
+modeEl.className = 'player-mode';
+modeEl.textContent = player.mode;
+info.append(nameEl, modeEl);
+const badge = document.createElement('div');
+badge.className = 'rank-badge';
+const img = document.createElement('img');
+img.src = rankImg;
+img.className = 'rank-icon';
+const span = document.createElement('span');
+span.textContent = player.rank;
+badge.append(img, span);
+header.append(info, badge);
+const tags = document.createElement('div');
+tags.className = 'tags';
+const t1 = document.createElement('span');
+t1.className = 'tag';
+t1.textContent = 'Роль: ' + player.role;
+const t2 = document.createElement('span');
+t2.className = 'tag';
+t2.textContent = '🎙️ Микрофон';
+tags.append(t1, t2);
+const desc = document.createElement('p');
+desc.className = 'card-desc';
+desc.textContent = player.desc;
+const footer = document.createElement('div');
+footer.className = 'card-footer';
+const btn = document.createElement('button');
+btn.className = 'btn-copy';
+btn.textContent = '📋 ' + player.contact;
+btn.onclick = () => copyContact(player.contact);
+footer.appendChild(btn);
+if (isAdmin) {
+const delBtn = document.createElement('button');
+delBtn.textContent = '🗑️';
+delBtn.title = 'Удалить анкету';
+delBtn.style.cssText = 'background: #e03c28; color: #fff; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;';
+const realIndex = players.indexOf(player);
+delBtn.onclick = () => deletePlayer(realIndex);
+footer.appendChild(delBtn);
 }
-
+const topWrap = document.createElement('div');
+topWrap.append(header, tags, desc);
+card.append(topWrap, footer);
+grid.appendChild(card);
+});
+}
 function renderMeta() {
-    const grid = document.getElementById('metaGrid');
-    const roleFilter = document.getElementById('filterMetaRole').value;
-    grid.innerHTML = '';
-
-    META_HEROES.filter(h => roleFilter === 'all' || h.role === roleFilter).forEach(hero => {
-        const card = document.createElement('div');
-        card.className = 'meta-card';
-
-        const top = document.createElement('div');
-        top.className = 'meta-top';
-
-        const portrait = document.createElement('img');
-        portrait.src = OPENDOTA + "heroes/" + hero.slug + ".png";
-        portrait.className = 'hero-portrait';
-
-        const info = document.createElement('div');
-        info.className = 'meta-hero-info';
-
-        const titleRow = document.createElement('div');
+const grid = document.getElementById('metaGrid');
+const roleFilter = document.getElementById('filterMetaRole').value;
+grid.innerHTML = '';
+META_HEROES.filter(h => roleFilter === 'all' || h.role === roleFilter).forEach(hero => {
+const card = document.createElement('div');
+card.className = 'meta-card';
+const top = document.createElement('div');
+top.className = 'meta-top';
+const portrait = document.createElement('img');
+portrait.src = OPENDOTA + "heroes/" + hero.slug + ".png";
+portrait.className = 'hero-portrait';
+const info = document.createElement('div');
+info.className = 'meta-hero-info';
+const titleRow = document.createElement('div');
 titleRow.className = 'meta-hero-title';
 const hName = document.createElement('span');
 hName.className = 'meta-hero-name';
@@ -381,6 +405,7 @@ showToast('Контакт скопирован: ' + text);
 }
 function showToast(msg) {
 const toast = document.getElementById('toast');
+if (!toast) return;
 toast.textContent = msg;
 toast.classList.add('show');
 setTimeout(() => toast.classList.remove('show'), 2500);
@@ -391,4 +416,5 @@ document.getElementById('modalOverlay').style.display = 'flex';
 function closeModal() {
 document.getElementById('modalOverlay').style.display = 'none';
 }
+initAdminUI();
 renderPlayers();
