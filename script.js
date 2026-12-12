@@ -1,4 +1,4 @@
-const CDN = "https://steamstatic.com";
+cdn.steamstatic.com
 
 const RANK_ICONS = {
     "Рекрут": CDN + "rank_icons/rank_icon_1.png",
