@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DotaParty — Поиск друзей и тиммейтов в Dota 2</title>
+    <style>
+        :root {
+            --bg-dark: #0e1015;
+            --bg-card: #161a22;
+            --bg-input: #1e232e;
+            --accent-red: #e03c28;
+            --accent-red-hover: #ff4b36;
+            --accent-gold: #c9a252;
+            --text-main: #f0f2f5;
+            --text-muted: #8e96a4;
+            --border-color: #262c3a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* Шапка */
+        header {
+            background: linear-gradient(180deg, #181c26 0%, var(--bg-dark) 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--accent-red);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-red);
+            color: #fff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-red-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Баннер */
+        .hero {
+            text-align: center;
+            padding: 40px 20px 30px;
+        }
+
+        .hero h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Панель фильтров */
+        .filters {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 28px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--accent-gold);
+        }
+
+        /* Сетка карточек игроков */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 20px;
+            padding-bottom: 60px;
+        }
+
+        .player-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .player-card:hover {
+            border-color: #3c465c;
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+
+        .player-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .player-mode {
+            font-size: 12px;
+            color: var(--accent-gold);
+            margin-top: 2px;
+        }
+
+        .rank-badge {
+            background-color: rgba(201, 162, 82, 0.15);
+            color: var(--accent-gold);
+            border: 1px solid rgba(201, 162, 82, 0.4);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tag {
+            background-color: var(--bg-input);
+            color: #cbd2df;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .card-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 18px;
+            flex-grow: 1;
+        }
+
+        .card-footer {
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 14px;
+        }
+
+        .btn-copy {
+            flex: 1;
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-copy:hover {
+            background-color: #29303f;
+        }
+
+        /* Модальное окно создания анкеты */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 460px;
+            padding: 24px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        /* Уведомление */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: #1f8b4c;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-inner">
+        <div class="logo">⚔️ DOTA<span>PARTY</span></div>
+        <button class="btn-primary" onclick="openModal()">+ Разместить анкету</button>
+    </div>
+</header>
+
+<main class="container">
+    <section class="hero">
+        <h1>Найди адекватную пати в Dota 2</h1>
+        <p>Выбирай тиммейтов по рангу, роли и цели игры — от спокойного турбо до потного рейтинга.</p>
+    </section>
+
+    <!-- Фильтры -->
+    <section class="filters">
+        <div class="filter-group">
+            <label>Ранг</label>
+            <select id="filterRank" onchange="renderPlayers()">
+                <option value="all">Любой ранг</option>
+                <option value="Рекрут / Страж">Рекрут / Страж</option>
+                <option value="Рыцарь / Герой">Рыцарь / Герой</option>
+                <option value="Легенда / Властелин">Легенда / Властелин</option>
+                <option value="Божество / Титан">Божество / Титан</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Позиция</label>
+            <select id="filterRole" onchange="renderPlayers()">
+                <option value="all">Все позиции</option>
+                <option value="1 (Керри)">1 (Керри)</option>
+                <option value="2 (Мидер)">2 (Мидер)</option>
+                <option value="3 (Оффлейн)">3 (Оффлейн)</option>
+                <option value="4 / 5 (Саппорт)">4 / 5 (Саппорт)</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Режим игры</label>
+            <select id="filterMode" onchange="renderPlayers()">
+                <option value="all">Все режимы</option>
+                <option value="Рейтинг (Ranked)">Рейтинг (Ranked)</option>
+                <option value="All Pick / Turbo">All Pick / Turbo</option>
+                <option value="Боевой кубок">Боевой кубок</option>
+            </select>
+        </div>
+    </section>
+
+    <!-- Список анкет -->
+    <section class="players-grid" id="playersGrid"></section>
+</main>
